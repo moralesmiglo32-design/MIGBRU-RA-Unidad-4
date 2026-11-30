@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -186,6 +185,7 @@ footer {
     line-height: 1.6;
 }
 
+#user-map,
 #company-map {
     background-color: #e2e8f0;
     min-height: 250px;
@@ -195,4 +195,179 @@ footer {
     justify-content: center;
     text-align: center;
     padding: 20px;
+}
+
+#company-map {
+    background-color: #e2e8f0;
+    min-height: 250px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+#user-map {
+    width: 100%;
+    height: 300px;
+    min-height: 300px;
+    margin-top: 15px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #e2e8f0;
+}
+
+#user-map.map-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #172554;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Estilos para el panel de pago */
+.payment-panel {
+    max-width: 520px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 25px;
+}
+
+.payment-panel h2 {
+    color: #172554;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+#card-container {
+    min-height: 56px;
+    margin: 18px 0;
+}
+
+.payment-message {
+    min-height: 22px;
+    color: #172554;
+    text-align: center;
+}
+
+.payment-button,
+.payment-cancel {
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.payment-button {
+    background: #38bdf8;
+    color: #101827;
+}
+
+.payment-cancel {
+    margin-top: 10px;
+    background: #e2e8f0;
+    color: #172554;
+}
+
+.payment-button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+
+.search-header {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 35px 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.search-header h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.search-header p {
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+    gap: 12px;
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.search-form label {
+    font-weight: bold;
+}
+
+.search-form input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+}
+
+.search-form button {
+    grid-column: 1 / -1;
+    border: none;
+    border-radius: 6px;
+    background: #38bdf8;
+    color: #101827;
+    padding: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.search-form button:hover {
+    background: #7dd3fc;
+}
+
+.search-message {
+    margin: 15px 0;
+    color: #172554;
+    font-weight: bold;
+}
+
+.search-product-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.search-product-card p {
+    line-height: 1.5;
+}
+
+.search-product-image {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+#company-map {
+    min-height: 250px;
+}
+
+@media (max-width: 600px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form button {
+        grid-column: 1;
+    }
 }
