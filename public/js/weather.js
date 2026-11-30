@@ -6,10 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const humidityElement = document.getElementById('weather-humidity');
     const windElement = document.getElementById('weather-wind');
 
-    const showWeather = async (latitude, longitude) => {
+    const showWeather = async () => {
         try {
             const response = await fetch(
-                `/api/weather?lat=${latitude}&lon=${longitude}`
+                '/api/weather?lat=31.7333&lon=-106.4833'
             );
 
             if (!response.ok) {
@@ -30,21 +30,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                showWeather(
-                    position.coords.latitude,
-                    position.coords.longitude
-                );
-            },
-            () => {
-                cityElement.textContent = 'Usando ubicación de Ciudad Juárez';
-                showWeather(31.7333, -106.4833);
-            }
-        );
-    } else {
-        cityElement.textContent = 'Usando ubicación de Ciudad Juárez';
-        showWeather(31.7333, -106.4833);
-    }
+    showWeather();
 });

@@ -31,8 +31,34 @@ const createProduct = async (product) => {
     return result.insertId;
 };
 
+// Actualizar un producto
+const updateProduct = async (id, product) => {
+    const { nombre, descripcion, precio, imagen, stock } = product;
+
+    const [result] = await db.query(
+        `UPDATE productos
+         SET nombre = ?, descripcion = ?, precio = ?, imagen = ?, stock = ?
+         WHERE id = ?`,
+        [nombre, descripcion, precio, imagen, stock, id]
+    );
+
+    return result.affectedRows;
+};
+
+// Eliminar un producto
+const deleteProduct = async (id) => {
+    const [result] = await db.query(
+        'DELETE FROM productos WHERE id = ?',
+        [id]
+    );
+
+    return result.affectedRows;
+};
+
 module.exports = {
     getAllProducts,
     getProductById,
-    createProduct
+    createProduct,
+    updateProduct,
+    deleteProduct
 };
