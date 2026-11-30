@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
     const locationElement = document.getElementById('user-location');
 
@@ -14,6 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             locationElement.textContent =
                 `Latitud: ${latitude.toFixed(4)}, Longitud: ${longitude.toFixed(4)}`;
+
+            if (typeof window.actualizarMapaUsuario === 'function') {
+                window.actualizarMapaUsuario(latitude, longitude);
+            } else {
+                window.addEventListener('maps-listo', () => {
+                    window.actualizarMapaUsuario(latitude, longitude);
+                }, { once: true });
+            }
         },
         () => {
             locationElement.textContent =

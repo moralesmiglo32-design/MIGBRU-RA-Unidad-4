@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | MIGBRU</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>MIGBRU</h1>
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/products">Productos</a></li>
+                <li><a href="/search">Buscar</a></li>
+                <li><a href="/about">Nosotros</a></li>
+                <li data-auth-nav-item><a href="/login">Iniciar sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="auth-main">
+        <section class="auth-card" aria-labelledby="login-title">
+            <h2 id="login-title">Iniciar sesión</h2>
+
+            <form action="/api/auth/login" method="post" data-auth-form data-submit-text="Iniciar sesión">
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" autocomplete="email" required>
+
+                <label for="password">Contraseña</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+
+                <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
+
+                <button type="submit">Iniciar sesión</button>
+            </form>
+
+            <section data-login-verification-panel hidden>
+                <h3>Verificación de acceso</h3>
+                <p>Ingresa el código de 6 dígitos enviado a tu correo.</p>
+                <form action="/api/auth/verify-login-code" method="post" data-auth-form data-submit-text="Confirmar acceso">
+                    <input type="hidden" name="correo" data-login-email>
+                    <label for="codigo-login">Código de inicio de sesión</label>
+                    <input id="codigo-login" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                    <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
+                    <button type="submit">Confirmar acceso</button>
+                </form>
+            </section>
+
+            <section data-register-verification-panel hidden>
+                <h3>Verifica tu correo</h3>
+                <p>Tu cuenta existe, pero aún no está verificada.</p>
+                <form action="/api/auth/verify-code" method="post" data-auth-form data-submit-text="Verificar cuenta">
+                    <input type="hidden" name="correo" data-register-verification-email>
+                    <label for="codigo-registro-login">Código de verificación</label>
+                    <input id="codigo-registro-login" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                    <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
+                    <button type="submit">Verificar cuenta</button>
+                </form>
+                <button type="button" class="auth-secondary-button" data-resend-register-code>Reenviar código</button>
+            </section>
+
+            <p class="auth-link">¿No tienes cuenta? <a href="/register">Crear una cuenta</a></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MIGBRU Technology Store. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/session.js"></script>
+</body>
+</html>
