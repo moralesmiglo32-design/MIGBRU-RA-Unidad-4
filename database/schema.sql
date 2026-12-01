@@ -1,4 +1,3 @@
-
 CREATE DATABASE IF NOT EXISTS migbru;
 
 USE migbru;
@@ -8,6 +7,11 @@ CREATE TABLE IF NOT EXISTS usuarios (
     nombre VARCHAR(100) NOT NULL,
     correo VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    isVerified BOOLEAN DEFAULT FALSE,
+    verificationCode VARCHAR(6) NULL,
+    verificationCodeExpires DATETIME NULL,
+    loginCode VARCHAR(6) NULL,
+    loginCodeExpires DATETIME NULL,
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -22,9 +26,13 @@ CREATE TABLE IF NOT EXISTS productos (
 
 CREATE TABLE IF NOT EXISTS pedidos (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL,
+    usuario_id INT NULL,
+    producto_id INT NULL,
+    cantidad INT NOT NULL DEFAULT 1,
     total DECIMAL(10,2) NOT NULL,
-    estado VARCHAR(50) DEFAULT 'pendiente',
+    estado VARCHAR(50) DEFAULT 'pagado',
+    payment_id VARCHAR(255) NULL,
     fecha_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+    FOREIGN KEY (producto_id) REFERENCES productos(id)
 );
