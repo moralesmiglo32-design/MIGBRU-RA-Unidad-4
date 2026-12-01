@@ -4,53 +4,210 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MIGBRU Technology Store</title>
+    <meta name="description" content="MIGBRU Technology Store, tu tienda de tecnología.">
+
+    <title>MIGBRU | Technology Store</title>
+
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/responsive.css">
 </head>
 <body>
 
-    <header>
-        <nav>
-            <h1>MIGBRU</h1>
+    <!-- Encabezado -->
+    <header class="main-header">
+        <nav class="main-nav">
+            <a href="/" class="logo">MIGBRU<span>.</span></a>
 
-            <ul>
-                <li><a href="/">Inicio</a></li>
+            <ul class="nav-links">
+                <li><a href="/" class="active">Inicio</a></li>
                 <li><a href="/products">Productos</a></li>
-                <li><a href="/search">Buscar</a></li>
-                <li><a href="/about">Nosotros</a></li>
+                <li><a href="/map">Mapa</a></li>
                 <li><a href="/login">Iniciar sesión</a></li>
             </ul>
         </nav>
     </header>
 
     <main>
+
+        <!-- Bienvenida -->
         <section class="hero">
-            <h2>Bienvenido a MIGBRU Technology Store</h2>
-            <p>Encuentra la tecnología que necesitas en un solo lugar.</p>
-            <a href="/products">Ver productos</a>
+            <div class="hero-content">
+
+                <span class="hero-label">TECNOLOGÍA PARA TODOS</span>
+
+                <h1>El futuro de la tecnología está en tus manos</h1>
+
+                <p>
+                    Descubre productos tecnológicos que combinan innovación,
+                    calidad y comodidad para acompañarte todos los días.
+                </p>
+
+                <a href="/products" class="hero-button">
+                    Explorar productos
+                </a>
+
+            </div>
         </section>
 
-        <section class="weather-section">
-            <h2>Clima de tu ubicación</h2>
+        <!-- Beneficios -->
+        <section class="benefits-section">
 
-            <p id="weather-city">Buscando ubicación...</p>
-            <p id="weather-temperature">-- °C</p>
-            <p id="weather-description">Esperando información del clima...</p>
-            <p id="weather-humidity">Humedad: --</p>
-            <p id="weather-wind">Viento: --</p>
+            <article class="benefit-card">
+                <h3>Compra segura</h3>
+                <p>Protección y confianza en tus compras.</p>
+            </article>
+
+            <article class="benefit-card">
+                <h3>Envío rápido</h3>
+                <p>Recibe tus productos sin complicaciones.</p>
+            </article>
+
+            <article class="benefit-card">
+                <h3>Soporte 24/7</h3>
+                <p>Estamos para ayudarte cuando lo necesites.</p>
+            </article>
+
+            <article class="benefit-card">
+                <h3>Calidad garantizada</h3>
+                <p>Productos seleccionados para ti.</p>
+            </article>
+
         </section>
 
-        <section class="location-section">
-            <h2>Tu ubicación</h2>
-            <p id="user-location">Esperando permiso de ubicación...</p>
+        <!-- Conócenos -->
+        <section class="about-home">
+
+            <div class="about-home-content">
+
+                <span class="section-label">CONÓCENOS</span>
+
+                <h2>Somos MIGBRU Technology Store</h2>
+
+                <p>
+                    Somos una tienda en línea enfocada en ofrecer productos
+                    tecnológicos que faciliten la vida diaria. Nuestro objetivo
+                    es acercar la tecnología a más personas mediante una
+                    experiencia de compra sencilla, confiable y accesible.
+                </p>
+
+            </div>
+
+            <div class="about-home-cards">
+
+                <article class="info-card">
+                    <h3>Nuestra misión</h3>
+
+                    <p>
+                        Ofrecer productos tecnológicos de calidad y brindar
+                        una experiencia de compra segura y sencilla.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <h3>Nuestra visión</h3>
+
+                    <p>
+                        Convertirnos en una tienda en línea reconocida por
+                        su confianza, innovación y atención al cliente.
+                    </p>
+                </article>
+
+            </div>
+
         </section>
+
+        <!-- Clima y ubicación -->
+        <section class="environment-section">
+
+            <div class="environment-heading">
+
+                <span class="section-label">INFORMACIÓN EN TIEMPO REAL</span>
+
+                <h2>Tu entorno, siempre conectado</h2>
+
+                <p>
+                    Consulta las condiciones del clima y tu ubicación actual.
+                </p>
+
+            </div>
+
+            <div class="environment-cards">
+
+                <!-- Tarjeta del clima -->
+                <article class="weather-section environment-card">
+
+                    <div class="environment-card-heading">
+
+                        <span class="environment-icon">☁</span>
+
+                        <div>
+                            <h3>Clima actual</h3>
+                            <p>Condiciones meteorológicas</p>
+                        </div>
+
+                    </div>
+
+                    <p id="weather-city">Buscando ubicación...</p>
+
+                    <p id="weather-temperature">-- °C</p>
+
+                    <p id="weather-description">
+                        Esperando información del clima...
+                    </p>
+
+                    <div class="weather-details">
+
+                        <p id="weather-humidity">Humedad: --</p>
+
+                        <p id="weather-wind">Viento: --</p>
+
+                    </div>
+
+                </article>
+
+                <!-- Tarjeta de ubicación -->
+                <article class="location-section environment-card">
+
+                    <div class="environment-card-heading">
+
+                        <span class="environment-icon">⌖</span>
+
+                        <div>
+                            <h3>Mi ubicación</h3>
+                            <p>Localización de tu dispositivo</p>
+                        </div>
+
+                    </div>
+
+                    <div class="location-information">
+
+                        <p id="user-location">
+                            Esperando permiso de ubicación...
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
     </main>
 
-    <footer>
-        <p>&copy; 2026 MIGBRU Technology Store. Todos los derechos reservados.</p>
+    <!-- Pie de página -->
+    <footer class="main-footer">
+
+        <p>
+            &copy; 2026 MIGBRU Technology Store.
+            Todos los derechos reservados.
+        </p>
+
+        <p>Innovación y tecnología para tu día a día.</p>
+
     </footer>
 
+    <!-- JavaScript -->
     <script src="/js/main.js"></script>
     <script src="/js/weather.js"></script>
 

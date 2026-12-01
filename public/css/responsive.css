@@ -1,52 +1,109 @@
 
-/* Adaptacion para tablets */
-@media (max-width: 768px) {
-    nav {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    nav ul {
-        justify-content: center;
-        gap: 15px;
+/* Tablets y pantallas medianas */
+@media (max-width: 900px) {
+    .benefits-section {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .hero {
-        padding: 45px 15px;
+        padding: 50px 35px;
     }
 
-    .hero h2 {
-        font-size: 26px;
+    .hero h1 {
+        font-size: 36px;
+    }
+}
+
+/* Tablets y celulares */
+@media (max-width: 768px) {
+    .main-header {
+        padding: 18px 4%;
+    }
+
+    .main-nav {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .nav-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
     }
 
     main {
         width: 94%;
+        margin: 25px auto;
+    }
+
+    .hero {
+        min-height: 350px;
+        padding: 40px 25px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .about-home-content h2 {
+        font-size: 27px;
     }
 }
 
-/* Adaptacion para celulares */
+/* Celulares */
 @media (max-width: 480px) {
-    header {
-        padding: 15px;
+    .logo {
+        font-size: 26px;
     }
 
-    nav ul {
-        flex-direction: column;
+    .nav-links {
         gap: 12px;
     }
 
-    .hero h2 {
-        font-size: 22px;
+    .nav-links a {
+        font-size: 13px;
     }
 
-    .products-container {
+    .hero {
+        min-height: 320px;
+        padding: 35px 22px;
+        border-radius: 13px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .benefits-section {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin: 25px 0 45px;
+    }
+
+    .benefit-card {
+        padding: 22px 15px;
+    }
+
+    .about-home-cards {
         grid-template-columns: 1fr;
     }
 
+    .about-home-content h2 {
+        font-size: 24px;
+    }
+
     .weather-section,
-    .location-section,
-    .about-section {
-        padding: 18px;
+    .location-section {
+        padding: 22px;
+    }
+
+    .weather-section h2,
+    .location-section h2 {
+        font-size: 20px;
     }
 
     footer {

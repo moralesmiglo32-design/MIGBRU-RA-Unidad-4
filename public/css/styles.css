@@ -1,4 +1,5 @@
 
+/* Configuración general */
 * {
     margin: 0;
     padding: 0;
@@ -6,123 +7,392 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    color: #222;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f3f7fc;
+    color: #24344d;
+    line-height: 1.6;
+}
+
+main {
+    width: 90%;
+    max-width: 1250px;
+    margin: 35px auto 70px;
 }
 
 /* Encabezado */
-header {
-    background-color: #101827;
+.main-header {
+    background-color: #ffffff;
     padding: 20px 5%;
-    color: white;
+    box-shadow: 0 3px 15px rgba(15, 40, 80, 0.07);
+    position: relative;
+    z-index: 10;
 }
 
-nav {
+.main-nav {
+    max-width: 1400px;
+    margin: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-nav h1 {
-    color: #38bdf8;
-    font-size: 28px;
-}
-
-nav ul {
-    display: flex;
-    list-style: none;
     gap: 25px;
-    flex-wrap: wrap;
 }
 
-nav a {
-    color: white;
-    text-decoration: none;
+.logo {
+    color: #123b70;
+    font-size: 30px;
     font-weight: bold;
+    text-decoration: none;
+    letter-spacing: 1px;
 }
 
-nav a:hover {
-    color: #38bdf8;
+.logo span {
+    color: #1685e8;
 }
 
-/* Contenido principal */
-main {
-    width: 90%;
-    max-width: 1200px;
-    margin: 40px auto;
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
 }
 
+.nav-links a {
+    color: #34445c;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #1685e8;
+}
+
+/* Portada principal */
 .hero {
-    background-color: #172554;
-    color: white;
-    text-align: center;
-    padding: 70px 20px;
-    border-radius: 12px;
+    min-height: 440px;
+    padding: 70px;
+    display: flex;
+    align-items: center;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(120deg, #0c2345, #1255a0, #1685e8);
+    color: #ffffff;
+    position: relative;
 }
 
-.hero h2 {
-    font-size: 32px;
-    margin-bottom: 15px;
+.hero-content {
+    max-width: 690px;
+}
+
+.hero-label {
+    display: inline-block;
+    color: #9bdcff;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-size: 46px;
+    line-height: 1.15;
+    margin-bottom: 22px;
 }
 
 .hero p {
-    margin-bottom: 25px;
-}
-
-.hero a {
-    display: inline-block;
-    background-color: #38bdf8;
-    color: #101827;
-    padding: 12px 25px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-/* Secciones */
-.weather-section,
-.location-section {
-    background-color: white;
-    margin-top: 25px;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.weather-section h2,
-.location-section h2 {
-    margin-bottom: 15px;
-    color: #172554;
-}
-
-.weather-section p,
-.location-section p {
-    margin: 10px 0;
-}
-
-/* Pie de página */
-footer {
-    background-color: #101827;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    margin-top: 50px;
-}
-
-
-/* Catalogo de productos (Las tarjetas se acomodarán automáticamente en columnas según el tamaño de la pantalla)*/
-.products-header {
-    text-align: center;
+    max-width: 580px;
+    color: #e0edff;
+    font-size: 17px;
     margin-bottom: 30px;
 }
 
-.products-header h2 {
-    color: #172554;
-    font-size: 30px;
+.hero-button {
+    display: inline-block;
+    padding: 14px 27px;
+    background-color: #ffffff;
+    color: #1255a0;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.hero-button:hover {
+    background-color: #dceeff;
+    transform: translateY(-2px);
+}
+
+/* Beneficios */
+.benefits-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin: 35px 0 75px;
+}
+
+.benefit-card {
+    background-color: #ffffff;
+    padding: 28px 20px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid #e5edf7;
+    box-shadow: 0 5px 20px rgba(15, 40, 80, 0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.benefit-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(15, 40, 80, 0.10);
+}
+
+.benefit-card h3 {
+    color: #174c83;
+    font-size: 17px;
     margin-bottom: 10px;
+}
+
+.benefit-card p {
+    color: #68778c;
+    font-size: 14px;
+}
+
+/* Sección Conócenos */
+.about-home {
+    margin-bottom: 75px;
+}
+
+.about-home-content {
+    max-width: 800px;
+    margin-bottom: 30px;
+}
+
+.section-label {
+    display: inline-block;
+    color: #1685e8;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.about-home-content h2 {
+    color: #12345b;
+    font-size: 34px;
+    line-height: 1.25;
+    margin-bottom: 18px;
+}
+
+.about-home-content p {
+    color: #637187;
+    font-size: 16px;
+}
+
+.about-home-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.info-card {
+    background-color: #ffffff;
+    padding: 28px;
+    border-radius: 15px;
+    border: 1px solid #e5edf7;
+    box-shadow: 0 5px 20px rgba(15, 40, 80, 0.05);
+}
+
+.info-card h3 {
+    color: #174c83;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.info-card p {
+    color: #68778c;
+    font-size: 15px;
+}
+
+/* Información del entorno */
+.environment-section {
+    margin: 75px 0;
+}
+
+.environment-heading {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 35px;
+}
+
+.environment-heading h2 {
+    color: #12345b;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.environment-heading p {
+    color: #68778c;
+    font-size: 16px;
+}
+
+.environment-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.environment-card {
+    min-height: 270px;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(15, 40, 80, 0.08);
+}
+
+.environment-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.environment-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 27px;
+    flex-shrink: 0;
+}
+
+.environment-card-heading h3 {
+    font-size: 19px;
+    margin-bottom: 2px;
+}
+
+.environment-card-heading p {
+    font-size: 13px;
+}
+
+/* Tarjeta del clima */
+.weather-section {
+    background: linear-gradient(135deg, #102c53, #145da7);
+    color: #ffffff;
+    border: 1px solid #1b5b9c;
+}
+
+.weather-section .environment-icon {
+    background-color: rgba(255, 255, 255, 0.13);
+    color: #9bdcff;
+}
+
+.weather-section .environment-card-heading h3 {
+    color: #ffffff;
+}
+
+.weather-section .environment-card-heading p {
+    color: #c7def5;
+}
+
+.weather-section #weather-city {
+    color: #d6eaff;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.weather-section #weather-temperature {
+    color: #ffffff;
+    font-size: 43px;
+    font-weight: bold;
+    line-height: 1.3;
+}
+
+.weather-section #weather-description {
+    color: #9bdcff;
+    font-size: 16px;
+    text-transform: capitalize;
+    margin-top: 4px;
+}
+
+.weather-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.weather-details p {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #e3f1ff;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* Tarjeta de ubicación */
+.location-section {
+    background-color: #ffffff;
+    border: 1px solid #e2ebf7;
+}
+
+.location-section .environment-icon {
+    background-color: #e8f3ff;
+    color: #1685e8;
+}
+
+.location-section .environment-card-heading h3 {
+    color: #12345b;
+}
+
+.location-section .environment-card-heading p {
+    color: #8190a4;
+}
+
+.location-information {
+    background-color: #f1f7ff;
+    border: 1px solid #e1edfb;
+    border-radius: 12px;
+    padding: 22px;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+}
+
+.location-information p {
+    color: #345575;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+/* Pie de página */
+.main-footer {
+    background-color: #102b50;
+    color: #d5e4f5;
+    text-align: center;
+    padding: 28px 20px;
+    font-size: 14px;
+}
+
+.main-footer p + p {
+    margin-top: 6px;
+    color: #9db8d5;
+}
+
+/* Página de productos */
+.products-header {
+    margin-bottom: 30px;
+}
+
+.products-header h1 {
+    color: #12345b;
+    font-size: 32px;
+}
+
+.products-header p {
+    color: #68778c;
+    margin-top: 8px;
 }
 
 .products-container {
@@ -132,67 +402,60 @@ footer {
 }
 
 .product-card {
-    background-color: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background-color: #ffffff;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #e5edf7;
+    box-shadow: 0 5px 20px rgba(15, 40, 80, 0.06);
 }
 
 .product-card h3 {
-    color: #172554;
-    margin-bottom: 15px;
+    color: #174c83;
+    margin-bottom: 10px;
 }
 
 .product-card p {
-    margin: 10px 0;
+    color: #68778c;
+    margin-bottom: 12px;
 }
 
 .product-price {
-    color: #0284c7;
+    color: #1685e8;
     font-size: 20px;
     font-weight: bold;
 }
 
-
-/* Pagina nosotros */
+/* Página Nosotros */
 .about-header {
-    background-color: #172554;
-    color: white;
-    text-align: center;
-    padding: 45px 25px;
-    border-radius: 12px;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
-.about-header h2 {
-    font-size: 30px;
-    margin-bottom: 15px;
+.about-header h1 {
+    color: #12345b;
+    font-size: 34px;
 }
 
 .about-section {
-    background-color: white;
-    padding: 25px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background-color: #ffffff;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    border: 1px solid #e5edf7;
+    box-shadow: 0 5px 20px rgba(15, 40, 80, 0.05);
 }
 
 .about-section h2 {
-    color: #172554;
+    color: #174c83;
     margin-bottom: 15px;
 }
 
 .about-section p {
-    line-height: 1.6;
+    color: #68778c;
 }
 
 #company-map {
-    background-color: #e2e8f0;
-    min-height: 250px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
+    width: 100%;
+    min-height: 300px;
+    border-radius: 12px;
+    margin-top: 20px;
 }
