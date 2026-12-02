@@ -1,154 +1,620 @@
+
 document.addEventListener('DOMContentLoaded', () => {
     const productsContainer = document.getElementById('products-container');
-    const paymentPanel = document.getElementById('payment-panel');
-    const paymentSummary = document.getElementById('payment-summary');
-    const paymentMessage = document.getElementById('payment-message');
-    const payButton = document.getElementById('pay-button');
-    const cancelButton = document.getElementById('cancel-payment');
+    const productSearch = document.getElementById('product-search');
+    const productSort = document.getElementById('product-sort');
+    const cartToggle = document.getElementById('cart-toggle');
+    const cartCount = document.getElementById('cart-count');
+    const cartSection = document.getElementById('cart-section');
+    const cartItems = document.getElementById('cart-items');
+    const cartSubtotal = document.getElementById('cart-subtotal');
+    const cartTotal = document.getElementById('cart-total');
+    const closeCartButton = document.getElementById('close-cart');
+    const checkoutButton = document.getElementById('checkout-button');
+    const storeMessage = document.getElementById('store-message');
+    const storeMessageTitle = document.getElementById('store-message-title');
+    const storeMessageText = document.getElementById('store-message-text');
+    const storeMessageCancel = document.getElementById('store-message-cancel');
+    const storeMessageConfirm = document.getElementById('store-message-confirm');
 
-    let productoSeleccionado = null;
-    let payments = null;
-    let card = null;
+    let products = [];
+    let cart = [];
+    let messageResolver = null;
+    let productQuery = '';
+    let productSortOrder = 'default';
+    const usdToMxn = 17;
+
+    try {
+        cart = JSON.parse(localStorage.getItem('migbru-cart')) || [];
+    } catch (error) {
+        cart = [];
+    }
+
+    const formatPrice = (price) => {
+        return Number(price).toLocaleString('es-MX', {
+            style: 'currency',
+            currency: 'MXN'
+        }) + ' MXN';
+    };
+
+    const formatPriceUSD = (price) => {
+        return Number(price / usdToMxn).toLocaleString('en-US', {
+            style: 'currency',
+            currency: 'USD'
+        }) + ' USD';
+    };
+
+    const escapeHTML = (value) => {
+        return String(value ?? '').replace(/[&<>"']/g, (character) => {
+            const characters = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            };
+
+            return characters[character];
+        });
+    };
+
+    const getProductDescription = (product) => {
+        const description = String(product.descripcion || 'Sin descripción disponible').trim();
+        const searchableDescription = `${product.nombre || ''} ${description}`
+            .toLocaleLowerCase('es');
+        const additionalDescription = [
+            {
+                pattern: /aud[ií]fonos|inal[aá]mbric/,
+                text: 'Escucha música y contenido de audio sin cables, con libertad de movimiento.'
+            },
+            {
+                pattern: /smartwatch|reloj inteligente/,
+                text: 'Consulta funciones inteligentes de forma rápida desde tu muñeca.'
+            },
+            {
+                pattern: /bocina|audio port[aá]til/,
+                text: 'Lleva tu música a distintos espacios con un formato práctico y portátil.'
+            }
+        ].find((detail) => detail.pattern.test(searchableDescription));
+
+        if (!additionalDescription) {
+            return description;
+        }
+
+        const separator = /[.!?]$/.test(description) ? ' ' : '. ';
+        return `${description}${separator}${additionalDescription.text}`;
+    };
+
+    const saveCart = () => {
+        localStorage.setItem('migbru-cart', JSON.stringify(cart));
+    };
+
+    const closeMessage = (confirmed = false) => {
+        if (storeMessage.open) {
+            storeMessage.close();
+        }
+
+        if (messageResolver) {
+            messageResolver(confirmed);
+            messageResolver = null;
+        }
+    };
+
+    const showNotice = (title, message) => {
+        storeMessageTitle.textContent = title;
+        storeMessageText.textContent = message;
+        storeMessageCancel.textContent = 'Cerrar';
+        storeMessageConfirm.hidden = true;
+        storeMessage.showModal();
+    };
+
+    const askForConfirmation = (title, message, confirmLabel) => {
+        storeMessageTitle.textContent = title;
+        storeMessageText.textContent = message;
+        storeMessageCancel.textContent = 'Cancelar';
+        storeMessageConfirm.textContent = confirmLabel;
+        storeMessageConfirm.hidden = false;
+        storeMessage.showModal();
+
+        return new Promise((resolve) => {
+            messageResolver = resolve;
+        });
+    };
+
+    storeMessageCancel.addEventListener('click', () => closeMessage(false));
+    storeMessageConfirm.addEventListener('click', () => closeMessage(true));
+    storeMessage.addEventListener('click', (event) => {
+        if (event.target === storeMessage) {
+            closeMessage(false);
+        }
+    });
+    storeMessage.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeMessage(false);
+    });
+
+    const updateCartCount = () => {
+        const totalItems = cart.reduce((total, item) => {
+            return total + item.cantidad;
+        }, 0);
+
+        cartCount.textContent = totalItems;
+    };
+
+    const renderProducts = () => {
+        if (products.length === 0) {
+            productsContainer.innerHTML =
+                '<p>No hay productos disponibles por el momento.</p>';
+            return;
+        }
+
+        const normalizedQuery = productQuery
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLocaleLowerCase('es');
+        const visibleProducts = products.filter((product) => {
+            const searchableText = [
+                product.nombre,
+                product.marca,
+                product.descripcion
+            ].filter(Boolean).join(' ')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLocaleLowerCase('es');
+
+            return searchableText.includes(normalizedQuery);
+        });
+
+        if (visibleProducts.length === 0) {
+            productsContainer.innerHTML =
+                '<p class="product-empty">No encontramos productos con esa búsqueda.</p>';
+            return;
+        }
+
+        if (productSortOrder === 'price-desc') {
+            visibleProducts.sort((first, second) => Number(second.precio) - Number(first.precio));
+        } else if (productSortOrder === 'price-asc') {
+            visibleProducts.sort((first, second) => Number(first.precio) - Number(second.precio));
+        } else if (productSortOrder === 'name-asc') {
+            visibleProducts.sort((first, second) => {
+                return String(first.nombre || '').localeCompare(
+                    String(second.nombre || ''),
+                    'es',
+                    { sensitivity: 'base' }
+                );
+            });
+        }
+
+        productsContainer.innerHTML = '';
+
+        visibleProducts.forEach((product) => {
+            const card = document.createElement('article');
+            card.classList.add('product-card');
+
+            const stock = Math.max(0, Math.floor(Number(product.stock) || 0));
+            const image = product.imagen || '/images/logo-migbru.png';
+
+            card.innerHTML = `
+                <div class="product-image-container">
+                    <img
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(product.nombre)}"
+                        class="product-image"
+                    >
+                </div>
+
+                <div class="product-info">
+                    <h3>${escapeHTML(product.nombre)}</h3>
+
+                    <p class="product-description">
+                        ${escapeHTML(getProductDescription(product))}
+                    </p>
+
+                    <p class="product-price">
+                        <strong>${formatPrice(product.precio)}</strong>
+                        <span class="product-price-usd">≈ ${formatPriceUSD(Number(product.precio))}</span>
+                    </p>
+
+                    <div class="product-quantity-picker">
+                        <span class="quantity-picker-label">Cantidad</span>
+                        <div class="cart-item-controls product-quantity-controls"
+                            data-stock="${stock}">
+                            <button
+                                type="button"
+                                data-quantity-adjust="-1"
+                                aria-label="Disminuir cantidad de ${escapeHTML(product.nombre)}"
+                                disabled
+                            >−</button>
+                            <strong class="product-quantity" aria-live="polite">${stock > 0 ? 1 : 0}</strong>
+                            <button
+                                type="button"
+                                data-quantity-adjust="1"
+                                aria-label="Aumentar cantidad de ${escapeHTML(product.nombre)}"
+                                ${stock <= 1 ? 'disabled' : ''}
+                            >+</button>
+                        </div>
+                        <p class="product-stock">Disponibles: ${stock}</p>
+                    </div>
+
+                    <div class="product-actions">
+                        <button
+                            type="button"
+                            class="add-cart-button"
+                            data-action="add"
+                            data-id="${Number(product.id)}"
+                            ${stock <= 0 ? 'disabled' : ''}
+                        >
+                            Agregar al carrito
+                        </button>
+
+                        <button
+                            type="button"
+                            class="buy-now-button"
+                            data-action="buy"
+                            data-id="${Number(product.id)}"
+                            ${stock <= 0 ? 'disabled' : ''}
+                        >
+                            Comprar ahora
+                        </button>
+                    </div>
+                </div>
+                <div class="product-watermark" aria-hidden="true">MIGBRU</div>
+            `;
+
+            const productImage = card.querySelector('.product-image');
+
+            productImage.addEventListener('error', () => {
+                productImage.src = '/images/logo-migbru.png';
+            }, { once: true });
+
+            productsContainer.appendChild(card);
+        });
+    };
+
+    productSearch.addEventListener('input', () => {
+        productQuery = productSearch.value.trim();
+        renderProducts();
+    });
+
+    productSort.addEventListener('change', () => {
+        productSortOrder = productSort.value;
+        renderProducts();
+    });
+
+    const renderCart = () => {
+        if (cart.length === 0) {
+            cartItems.innerHTML = '<p>Tu carrito está vacío.</p>';
+        } else {
+            cartItems.innerHTML = '';
+
+            cart.forEach((item) => {
+                const itemElement = document.createElement('article');
+                itemElement.classList.add('cart-item');
+
+                const subtotal = Number(item.precio) * item.cantidad;
+
+                itemElement.innerHTML = `
+                    <div>
+                        <h3>${escapeHTML(item.nombre)}</h3>
+                        <p>Precio: ${formatPrice(item.precio)}</p>
+                        <p class="cart-price-usd">≈ ${formatPriceUSD(Number(item.precio))}</p>
+                        <p>Subtotal: ${formatPrice(subtotal)}</p>
+                        <p class="cart-price-usd">≈ ${formatPriceUSD(subtotal)}</p>
+                    </div>
+
+                    <div class="cart-item-controls">
+                        <button
+                            type="button"
+                            data-action="decrease"
+                            data-id="${Number(item.id)}"
+                            aria-label="Disminuir cantidad"
+                        >−</button>
+
+                        <strong>${item.cantidad}</strong>
+
+                        <button
+                            type="button"
+                            data-action="increase"
+                            data-id="${Number(item.id)}"
+                            aria-label="Aumentar cantidad"
+                        >+</button>
+
+                        <button
+                            type="button"
+                            class="cart-remove-button"
+                            data-action="remove"
+                            data-id="${Number(item.id)}"
+                        >
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+
+                cartItems.appendChild(itemElement);
+            });
+        }
+
+        const subtotal = cart.reduce((total, item) => {
+            return total + Number(item.precio) * item.cantidad;
+        }, 0);
+
+        cartSubtotal.textContent = formatPrice(subtotal);
+        cartTotal.textContent = formatPrice(subtotal);
+        document.getElementById('cart-subtotal-usd').textContent =
+            `≈ ${formatPriceUSD(subtotal)}`;
+        document.getElementById('cart-total-usd').textContent =
+            `≈ ${formatPriceUSD(subtotal)}`;
+
+        updateCartCount();
+        saveCart();
+    };
+
+    const addToCart = (product, quantity = 1) => {
+        const requestedQuantity = Number(quantity);
+        const existingItem = cart.find((item) => {
+            return Number(item.id) === Number(product.id);
+        });
+
+        if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
+            showNotice('Cantidad no válida', 'Selecciona una cantidad entera mayor que cero.');
+            return false;
+        }
+
+        if (existingItem) {
+            if (existingItem.cantidad + requestedQuantity > Number(product.stock)) {
+                showNotice('Existencias insuficientes', 'La cantidad seleccionada supera las unidades disponibles.');
+                return false;
+            }
+
+            existingItem.cantidad += requestedQuantity;
+        } else {
+            if (Number(product.stock) < requestedQuantity) {
+                showNotice('Existencias insuficientes', 'La cantidad seleccionada supera las unidades disponibles.');
+                return false;
+            }
+
+            cart.push({
+                id: Number(product.id),
+                nombre: product.nombre,
+                precio: Number(product.precio),
+                imagen: product.imagen,
+                cantidad: requestedQuantity,
+                stock: Number(product.stock)
+            });
+        }
+
+        renderCart();
+        return true;
+    };
+
+    productsContainer.addEventListener('click', (event) => {
+        const quantityButton = event.target.closest('button[data-quantity-adjust]');
+
+        if (quantityButton) {
+            const quantityControls = quantityButton.closest('.product-quantity-controls');
+            const quantityValue = quantityControls.querySelector('.product-quantity');
+            const availableStock = Number(quantityControls.dataset.stock);
+            const nextQuantity = Number(quantityValue.textContent) +
+                Number(quantityButton.dataset.quantityAdjust);
+            const clampedQuantity = Math.max(1, Math.min(nextQuantity, availableStock));
+
+            quantityValue.textContent = clampedQuantity;
+            quantityControls.querySelector('[data-quantity-adjust="-1"]').disabled =
+                clampedQuantity <= 1;
+            quantityControls.querySelector('[data-quantity-adjust="1"]').disabled =
+                clampedQuantity >= availableStock;
+            return;
+        }
+
+        const button = event.target.closest('button[data-action]');
+
+        if (!button) {
+            return;
+        }
+
+        const productId = Number(button.dataset.id);
+
+        const product = products.find((item) => {
+            return Number(item.id) === productId;
+        });
+
+        if (!product) {
+            return;
+        }
+
+        const quantityDisplay = button.closest('.product-card').querySelector('.product-quantity');
+        const quantity = Number(quantityDisplay.textContent);
+
+        if (button.dataset.action === 'buy') {
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > Number(product.stock)) {
+                showNotice('Cantidad no válida', 'Selecciona una cantidad disponible para este producto.');
+                return;
+            }
+
+            beginCheckout(
+                [{ productoId: Number(product.id), cantidad: quantity }],
+                button,
+                () => addToCart(product, quantity)
+            );
+            return;
+        }
+
+        addToCart(product, quantity);
+    });
+
+    cartItems.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+
+        if (!button) {
+            return;
+        }
+
+        const productId = Number(button.dataset.id);
+
+        const item = cart.find((product) => {
+            return Number(product.id) === productId;
+        });
+
+        if (!item) {
+            return;
+        }
+
+        if (button.dataset.action === 'increase') {
+            if (item.cantidad < item.stock) {
+                item.cantidad++;
+            } else {
+                showNotice('Existencias alcanzadas', 'Ya agregaste todas las unidades disponibles de este producto.');
+            }
+        }
+
+        if (button.dataset.action === 'decrease') {
+            item.cantidad--;
+
+            if (item.cantidad <= 0) {
+                cart = cart.filter((product) => {
+                    return Number(product.id) !== productId;
+                });
+            }
+        }
+
+        if (button.dataset.action === 'remove') {
+            cart = cart.filter((product) => {
+                return Number(product.id) !== productId;
+            });
+        }
+
+        renderCart();
+    });
+
+    const openCart = () => {
+        cartSection.hidden = false;
+        cartToggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('cart-open');
+        renderCart();
+        closeCartButton.focus();
+    };
+
+    const closeCart = () => {
+        cartSection.hidden = true;
+        cartToggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('cart-open');
+        cartToggle.focus();
+    };
+
+    cartToggle.setAttribute('aria-expanded', 'false');
+    cartToggle.addEventListener('click', openCart);
+    closeCartButton.addEventListener('click', closeCart);
+    cartSection.addEventListener('click', (event) => {
+        if (event.target === cartSection) {
+            closeCart();
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !storeMessage.open && !cartSection.hidden) {
+            closeCart();
+        }
+    });
+
+    
+    const beginCheckout = async (items, button, addCurrentProductToCartOnLogin = null) => {
+        const originalButtonText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Preparando pago...';
+
+        try {
+            const response = await fetch('/api/payments/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ items })
+            });
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                const iniciarSesion = await askForConfirmation(
+                    'Inicia sesión',
+                    'Necesitas iniciar sesión antes de realizar una compra.',
+                    'Iniciar sesión'
+                );
+
+                if (iniciarSesion) {
+                    if (addCurrentProductToCartOnLogin &&
+                        !addCurrentProductToCartOnLogin()) {
+                        return;
+                    }
+                    window.location.href = '/login';
+                }
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(data.mensaje || 'No fue posible preparar el pago.');
+            }
+
+            if (!data.url) {
+                throw new Error('Square no proporcionó un enlace de pago.');
+            }
+
+            window.location.href = data.url;
+        } catch (error) {
+            console.error('Error en el checkout:', error);
+            showNotice(
+                'No se pudo preparar el pago',
+                'Intenta de nuevo en unos momentos. Tu carrito sigue guardado.'
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = originalButtonText;
+        }
+    };
+
+    checkoutButton.addEventListener('click', async () => {
+        if (cart.length === 0) {
+            showNotice('Carrito vacío', 'Agrega productos al carrito antes de continuar.');
+            return;
+        }
+
+        const confirmar = await askForConfirmation(
+            'Continuar con la compra',
+            'Se abrirá la página segura de pago para completar tu compra.',
+            'Continuar'
+        );
+
+        if (confirmar) {
+            beginCheckout(
+                cart.map((item) => ({
+                    productoId: item.id,
+                    cantidad: item.cantidad
+                })),
+                checkoutButton
+            );
+        }
+    });
+
 
     const loadProducts = async () => {
         try {
             const response = await fetch('/api/products');
-            if (!response.ok) throw new Error('No se pudieron cargar los productos');
 
-            const products = await response.json();
-            if (products.length === 0) {
-                productsContainer.innerHTML = '<p>No hay productos disponibles por el momento.</p>';
-                return;
+            if (!response.ok) {
+                throw new Error('No se pudieron cargar los productos.');
             }
 
-            productsContainer.innerHTML = '';
+            products = await response.json();
 
-            products.forEach((product) => {
-                const productCard = document.createElement('article');
-                productCard.classList.add('product-card');
+            renderProducts();
+            renderCart();
 
-                const nombre = escaparTexto(product.nombre);
-                const descripcion = escaparTexto(product.descripcion || 'Sin descripción disponible');
-
-                productCard.innerHTML = `
-                    <h3>${nombre}</h3>
-                    <p>${descripcion}</p>
-                    <p class="product-price">$${Number(product.precio).toFixed(2)} MXN</p>
-                    <p>Disponibles: ${Number(product.stock)}</p>
-                    <button type="button" class="payment-button buy-button" ${Number(product.stock) <= 0 ? 'disabled' : ''}>Comprar</button>
-                `;
-
-                productCard.querySelector('.buy-button').addEventListener('click', () => {
-                    abrirCheckout(product);
-                });
-
-                productsContainer.appendChild(productCard);
-            });
         } catch (error) {
-            productsContainer.innerHTML = '<p>No fue posible cargar los productos.</p>';
+            productsContainer.innerHTML =
+                '<p>No fue posible cargar los productos.</p>';
+
             console.error(error);
         }
     };
 
-    async function abrirCheckout(producto) {
-        productoSeleccionado = producto;
-        paymentPanel.hidden = false;
-        paymentSummary.textContent = `${producto.nombre} — $${Number(producto.precio).toFixed(2)} MXN`;
-        paymentMessage.textContent = 'Preparando pago seguro...';
-        payButton.disabled = true;
-        paymentPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-        try {
-            const respuesta = await fetch('/api/payments/config');
-            const configuracion = await respuesta.json();
-
-            if (!respuesta.ok) {
-                paymentMessage.textContent = configuracion.mensaje;
-                return;
-            }
-
-            await cargarSquareWebSdk(configuracion.environment);
-            payments = Square.payments(configuracion.applicationId, configuracion.locationId);
-
-            if (card) await card.destroy();
-            card = await payments.card();
-            await card.attach('#card-container');
-
-            paymentMessage.textContent = 'Ingresa los datos de la tarjeta.';
-            payButton.disabled = false;
-        } catch (error) {
-            console.error('Error al preparar Square:', error);
-            paymentMessage.textContent = 'No fue posible cargar el formulario de pago.';
-        }
-    }
-
-    payButton.addEventListener('click', async () => {
-        if (!card || !productoSeleccionado) return;
-
-        payButton.disabled = true;
-        paymentMessage.textContent = 'Procesando pago...';
-
-        try {
-            const tokenizacion = await card.tokenize();
-            if (tokenizacion.status !== 'OK') {
-                throw new Error(tokenizacion.errors?.[0]?.detail || 'No se pudo validar la tarjeta.');
-            }
-
-            const respuesta = await fetch('/api/payments/checkout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    productoId: productoSeleccionado.id,
-                    cantidad: 1,
-                    sourceId: tokenizacion.token
-                })
-            });
-
-            const resultado = await respuesta.json();
-            if (!respuesta.ok) throw new Error(resultado.mensaje || 'No fue posible completar el pago.');
-
-            paymentMessage.textContent = resultado.mensaje;
-            setTimeout(() => {
-                paymentPanel.hidden = true;
-                loadProducts();
-            }, 800);
-        } catch (error) {
-            paymentMessage.textContent = error.message;
-            payButton.disabled = false;
-        }
-    });
-
-    cancelButton.addEventListener('click', () => {
-        paymentPanel.hidden = true;
-        productoSeleccionado = null;
-        paymentMessage.textContent = '';
-    });
-
+    renderCart();
     loadProducts();
 });
-
-let squareSdkPromise = null;
-
-function cargarSquareWebSdk(environment = 'sandbox') {
-    if (window.Square) return Promise.resolve();
-    if (squareSdkPromise) return squareSdkPromise;
-
-    squareSdkPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = environment === 'production'
-            ? 'https://web.squarecdn.com/v1/square.js'
-            : 'https://sandbox.web.squarecdn.com/v1/square.js';
-        script.async = true;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('No se pudo cargar Square.'));
-        document.head.appendChild(script);
-    });
-
-    return squareSdkPromise;
-}
-
-function escaparTexto(texto) {
-    const elemento = document.createElement('div');
-    elemento.textContent = String(texto);
-    return elemento.innerHTML;
-}

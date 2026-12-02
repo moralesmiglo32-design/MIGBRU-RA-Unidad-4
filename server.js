@@ -9,11 +9,20 @@ const weatherRoutes = require('./src/routes/weatherRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const searchRoutes = require('./src/routes/searchRoutes');
 const paymentRoutes = require('./src/routes/paymentRoutes');
-const { obtenerApiKey } = require('./src/services/mapsService');
+const { recibirWebhook } = require('./src/controllers/paymentWebhookController');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
+    // Webhook de Square: recibe el cuerpo original
+console.log('MIGBRU: registrando ruta del webhook');
+
+app.post(
+    '/api/payments/webhook',
+    express.raw({ type: 'application/json' }),
+    recibirWebhook
+);
 // Configuracion general
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -69,27 +78,19 @@ app.get('/register', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'register.html'));
 });
 
-// Búsqueda de productos
+// Búsqueda de ubicaciones
 app.get('/search', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'search.html'));
 });
 
-// Informacion de la empresa
+// La información de la empresa forma parte de la página de inicio
 app.get('/about', (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'about.html'));
+    res.redirect('/');
 });
 
-// Configuración pública de Google Maps
-app.get('/api/maps/config', (req, res) => {
-    const apiKey = obtenerApiKey();
-
-    if (!apiKey) {
-        return res.status(503).json({
-            mensaje: 'Google Maps no está configurado.'
-        });
-    }
-
-    return res.json({ apiKey });
+// Mantener compatibles los enlaces antiguos de ubicaciones
+app.get('/map', (req, res) => {
+    res.redirect('/search');
 });
 
 // Iniciar servidor

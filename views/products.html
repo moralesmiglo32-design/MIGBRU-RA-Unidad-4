@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,44 +11,111 @@
 
     <header>
         <nav>
-            <h1>MIGBRU</h1>
+            <a href="/" class="logo">
+                <img src="/images/logo-migbru.png" alt="MIGBRU Technology Store">
+            </a>
 
-            <ul>
-                <li><a href="/">Inicio</a></li>
-                <li><a href="/products">Productos</a></li>
-                <li><a href="/search">Buscar</a></li>
-                <li><a href="/about">Nosotros</a></li>
-                <li data-auth-nav-item><a href="/login">Iniciar sesión</a></li>
-            </ul>
+            <ul class="nav-links" id="nav-links"></ul>
         </nav>
     </header>
 
-    <main>
+    <main class="store-main">
+
         <section class="products-header">
             <h2>Nuestros productos</h2>
-            <p>Encuentra los mejores artículos de tecnología.</p>
+
+        </section>
+
+        <section class="store-toolbar">
+            <div class="store-toolbar-heading">
+                <div>
+                    <h3>Catálogo de productos</h3>
+                    <p>Explora nuestros artículos disponibles.</p>
+                </div>
+                <button type="button" id="cart-toggle" class="cart-toggle" aria-expanded="false" aria-controls="cart-section">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <circle cx="10" cy="20" r="1" fill="currentColor"></circle>
+                        <circle cx="18" cy="20" r="1" fill="currentColor"></circle>
+                    </svg>
+                    <span>Mi carrito</span>
+                    <span id="cart-count">0</span>
+                </button>
+            </div>
+            <div class="catalog-controls">
+                <div class="catalog-control">
+                    <label for="product-search">Buscar productos</label>
+                    <input
+                        type="search"
+                        id="product-search"
+                        placeholder="Nombre, marca o descripción"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="catalog-control">
+                    <label for="product-sort">Ordenar</label>
+                    <select id="product-sort">
+                        <option value="default">Predeterminado</option>
+                        <option value="name-asc">Nombre A-Z</option>
+                        <option value="price-desc">Mayor a menor</option>
+                        <option value="price-asc">Menor a mayor</option>
+                    </select>
+                </div>
+            </div>
         </section>
 
         <section class="products-container" id="products-container">
             <p>Cargando productos...</p>
         </section>
 
-        <section class="payment-panel" id="payment-panel" hidden>
-            <h2 id="payment-title">Completar pago</h2>
-            <p id="payment-summary"></p>
-            <div id="card-container"></div>
-            <p id="payment-message" class="payment-message" role="status" aria-live="polite"></p>
-            <button type="button" id="pay-button" class="payment-button">Pagar</button>
-            <button type="button" id="cancel-payment" class="payment-cancel">Cancelar</button>
+        <section class="cart-section" id="cart-section" hidden>
+            <div class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+                <div class="cart-header">
+                    <div>
+                        <h2 id="cart-title">Mi carrito</h2>
+                        <p>Revisa los productos que deseas comprar.</p>
+                    </div>
+
+                    <button type="button" id="close-cart" aria-label="Cerrar carrito">
+                        Cerrar
+                    </button>
+                </div>
+
+                <div id="cart-items">
+                    <p>Tu carrito está vacío.</p>
+                </div>
+
+                <div class="cart-summary">
+                    <p><span>Subtotal (MXN)</span><strong id="cart-subtotal">$0.00 MXN</strong></p>
+                    <p class="cart-summary-usd"><span>Subtotal (USD)</span><strong id="cart-subtotal-usd">≈ $0.00 USD</strong></p>
+                    <p><span>Total (MXN)</span><strong id="cart-total">$0.00 MXN</strong></p>
+                    <p class="cart-summary-usd"><span>Total (USD)</span><strong id="cart-total-usd">≈ $0.00 USD</strong></p>
+
+                    <button type="button" id="checkout-button">
+                        Proceder al pago
+                    </button>
+                </div>
+            </div>
         </section>
+
     </main>
 
-    <footer>
-        <p>&copy; 2026 MIGBRU Technology Store. Todos los derechos reservados.</p>
-    </footer>
+    <footer class="site-footer"></footer>
 
+    <dialog class="store-message" id="store-message" aria-labelledby="store-message-title">
+        <div class="store-message-content">
+            <h2 id="store-message-title">Aviso</h2>
+            <p id="store-message-text" aria-live="polite"></p>
+            <div class="store-message-actions">
+                <button type="button" id="store-message-cancel">Cerrar</button>
+                <button type="button" id="store-message-confirm" hidden>Continuar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="/js/site-nav.js"></script>
     <script src="/js/products.js"></script>
-    <script src="/js/session.js"></script>
+    <script src="/js/site-footer.js"></script>
 
 </body>
 </html>

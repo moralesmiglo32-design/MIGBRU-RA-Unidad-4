@@ -20,12 +20,12 @@ const getProductById = async (id) => {
 
 // Agregar un producto
 const createProduct = async (product) => {
-    const { nombre, descripcion, precio, imagen, stock } = product;
+    const { marca, nombre, descripcion, precio, imagen, stock } = product;
 
     const [result] = await db.query(
-        `INSERT INTO productos (nombre, descripcion, precio, imagen, stock)
-         VALUES (?, ?, ?, ?, ?)`,
-        [nombre, descripcion, precio, imagen, stock]
+        `INSERT INTO productos (marca, nombre, descripcion, precio, imagen, stock)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [marca, nombre, descripcion, precio, imagen, stock]
     );
 
     return result.insertId;
@@ -33,13 +33,13 @@ const createProduct = async (product) => {
 
 // Actualizar un producto
 const updateProduct = async (id, product) => {
-    const { nombre, descripcion, precio, imagen, stock } = product;
+    const { marca, nombre, descripcion, precio, imagen, stock } = product;
 
     const [result] = await db.query(
         `UPDATE productos
-         SET nombre = ?, descripcion = ?, precio = ?, imagen = ?, stock = ?
+         SET marca = ?, nombre = ?, descripcion = ?, precio = ?, imagen = ?, stock = ?
          WHERE id = ?`,
-        [nombre, descripcion, precio, imagen, stock, id]
+        [marca, nombre, descripcion, precio, imagen, stock, id]
     );
 
     return result.affectedRows;

@@ -37,7 +37,7 @@ const getProduct = async (req, res) => {
 // Registrar un producto
 const createProduct = async (req, res) => {
     try {
-        const { nombre, descripcion, precio, imagen, stock } = req.body;
+        const { marca, nombre, descripcion, precio, imagen, stock } = req.body;
 
         if (!nombre || precio === undefined || Number(precio) <= 0) {
             return res.status(400).json({
@@ -46,6 +46,7 @@ const createProduct = async (req, res) => {
         }
 
         const productId = await productQueries.createProduct({
+            marca,
             nombre,
             descripcion,
             precio,
@@ -68,9 +69,10 @@ const createProduct = async (req, res) => {
 // Actualizar un producto
 const updateProduct = async (req, res) => {
     try {
-        const { nombre, descripcion, precio, imagen, stock } = req.body;
+        const { marca, nombre, descripcion, precio, imagen, stock } = req.body;
 
         const affectedRows = await productQueries.updateProduct(req.params.id, {
+            marca,
             nombre,
             descripcion,
             precio,

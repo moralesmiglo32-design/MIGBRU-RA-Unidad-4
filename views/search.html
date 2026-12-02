@@ -3,63 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscar productos | MIGBRU</title>
+    <meta name="description" content="Consulta la sede principal y otros puntos de atención MIGBRU.">
+    <title>Buscar | MIGBRU</title>
     <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/search.css">
 </head>
 <body>
     <header>
         <nav>
-            <h1>MIGBRU</h1>
-            <ul>
-                <li><a href="/">Inicio</a></li>
-                <li><a href="/products">Productos</a></li>
-                <li><a href="/search">Buscar</a></li>
-                <li><a href="/about">Nosotros</a></li>
-                <li data-auth-nav-item><a href="/login">Iniciar sesión</a></li>
-            </ul>
+            <a href="/" class="logo">
+                <img src="/images/logo-migbru.png" alt="MIGBRU Technology Store">
+            </a>
+            <ul class="nav-links" id="nav-links"></ul>
         </nav>
     </header>
 
     <main>
-        <section class="search-header">
-            <h2>Buscar productos</h2>
-            <p>Encuentra tecnología por nombre, descripción o precio.</p>
-
-            <form id="search-form" class="search-form">
-                <label for="search-q">Palabra clave</label>
-                <input id="search-q" name="q" type="search" placeholder="Ejemplo: laptop, mouse, teclado">
-
-                <label for="search-category">Coincidencia</label>
-                <input id="search-category" name="categoria" type="text" placeholder="Ejemplo: gaming">
-
-                <label for="search-min">Precio mínimo</label>
-                <input id="search-min" name="precio_min" type="number" min="0" step="0.01">
-
-                <label for="search-max">Precio máximo</label>
-                <input id="search-max" name="precio_max" type="number" min="0" step="0.01">
-
-                <button type="submit">Buscar</button>
-            </form>
+        <section class="about-header">
+            <h2>Buscar</h2>
+            <p>Consulta la sede principal y otros puntos de atención.</p>
         </section>
 
-        <p id="search-message" class="search-message" role="status" aria-live="polite">
-            Escribe una búsqueda o muestra todos los productos.
-        </p>
+        <section class="location-browser">
+            <div class="location-list-panel">
+                <h2>Busca una ubicación</h2>
+                <label for="location-query">Nombre o dirección</label>
+                <input
+                    type="search"
+                    id="location-query"
+                    placeholder="Escribe una zona o dirección"
+                    autocomplete="off"
+                >
+                <div id="location-results" class="location-results" aria-live="polite"></div>
+            </div>
 
-        <section id="search-results" class="products-container" aria-label="Resultados de búsqueda"></section>
-
-        <section class="location-section">
-            <h2>Ubicación en el mapa</h2>
-            <div id="company-map">El mapa de Google Maps se integrará en este contenedor.</div>
+            <div class="location-map-panel">
+                <h2 id="selected-location-name">Sede principal</h2>
+                <p id="selected-location-address"></p>
+                <iframe
+                    id="locations-map"
+                    title="Mapa de ubicaciones"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                ></iframe>
+                <p class="map-attribution">
+                    Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>
+                </p>
+            </div>
         </section>
     </main>
 
-    <footer>
-        <p>&copy; 2026 MIGBRU Technology Store. Todos los derechos reservados.</p>
-    </footer>
+    <footer class="site-footer"></footer>
 
-    <script src="/js/search.js"></script>
-    <script src="/js/session.js"></script>
+    <script src="/js/site-nav.js"></script>
+    <script src="/js/locations.js"></script>
+    <script src="/js/maps.js"></script>
+    <script src="/js/site-footer.js"></script>
 </body>
 </html>

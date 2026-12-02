@@ -16,5 +16,5 @@ Proyecto academico - Resultado de Aprendizaje Unidad 4.
 - Express
 - MySQL
 - OpenWeather API
-- Google Maps API
+- OpenStreetMap
 - Square Sandbox

@@ -1,117 +1,227 @@
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-auth-form]').forEach((form) => {
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
 
-            const mensaje = form.querySelector('[data-auth-message]');
-            const boton = form.querySelector('button[type="submit"]');
-            const datos = Object.fromEntries(new FormData(form));
+const registerForm = document.getElementById('register-form');
+const verificationForm = document.getElementById('verification-form');
+const verificationPanel = document.querySelector('[data-verification-panel]');
+const resendButton = document.getElementById('resend-code');
+const registerMessage = document.getElementById('register-message');
 
-            if (datos.password && datos.password.length < 8) {
-                mostrarMensaje(mensaje, 'La contraseña debe tener al menos 8 caracteres.', true);
-                return;
-            }
+const loginForm = document.getElementById('login-form');
+const loginMessage = document.getElementById('login-message');
+const loginVerificationPanel = document.querySelector('[data-login-verification-panel]');
+const loginVerificationForm = document.getElementById('login-verification-form');
 
-            if (datos.confirmar_password && datos.password !== datos.confirmar_password) {
-                mostrarMensaje(mensaje, 'Las contraseñas no coinciden.', true);
-                return;
-            }
+let correoRegistro = sessionStorage.getItem('correoRegistro') || '';
+let correoLogin = sessionStorage.getItem('correoLogin') || '';
 
-            if (datos.codigo && !/^\d{6}$/.test(datos.codigo)) {
-                mostrarMensaje(mensaje, 'El código debe tener 6 dígitos.', true);
-                return;
-            }
-
-            const textoBoton = boton.textContent;
-            boton.disabled = true;
-            boton.textContent = 'Procesando...';
-
-            try {
-                const respuesta = await fetch(form.action, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(datos)
-                });
-                const resultado = await respuesta.json();
-
-                if (!respuesta.ok) {
-                    mostrarMensaje(mensaje, resultado.mensaje || 'Ocurrió un error.', true);
-                    return;
-                }
-
-                mostrarMensaje(mensaje, resultado.mensaje, false);
-
-                if (resultado.requiereVerificacion) {
-                    const panelRegistro = document.querySelector('[data-register-verification-panel]');
-                    const correoRegistro = document.querySelector('[data-register-verification-email]');
-
-                    if (panelRegistro && correoRegistro) {
-                        panelRegistro.hidden = false;
-                        correoRegistro.value = resultado.correo;
-                        form.hidden = true;
-                    } else if (document.querySelector('[data-verification-panel]')) {
-                        document.querySelector('[data-verification-panel]').hidden = false;
-                        document.querySelector('[data-verification-email]').value = resultado.correo;
-                        form.hidden = true;
-                    }
-                }
-
-                if (resultado.requiereCodigoLogin) {
-                    form.hidden = true;
-                    document.querySelector('[data-login-verification-panel]').hidden = false;
-                    document.querySelector('[data-login-email]').value = resultado.correo;
-                }
-
-                if (!resultado.requiereVerificacion && !resultado.requiereCodigoLogin &&
-                    (form.action.endsWith('/verify-code') || form.action.endsWith('/verify-login-code'))) {
-                    setTimeout(() => {
-                        window.location.href = form.action.endsWith('/verify-login-code') ? '/' : '/login';
-                    }, 700);
-                }
-            } catch (error) {
-                mostrarMensaje(mensaje, 'No fue posible conectar con el servidor.', true);
-            } finally {
-                boton.disabled = false;
-                boton.textContent = textoBoton;
-            }
-        });
-    });
-
-    document.querySelectorAll('[data-resend-code], [data-resend-register-code]').forEach((botonReenvio) => {
-        botonReenvio.addEventListener('click', async () => {
-            const esRegistro = botonReenvio.hasAttribute('data-resend-register-code');
-            const selectorCorreo = esRegistro
-                ? '[data-register-verification-email]'
-                : '[data-verification-email]';
-            const selectorPanel = esRegistro
-                ? '[data-register-verification-panel]'
-                : '[data-verification-panel]';
-
-            const correo = document.querySelector(selectorCorreo)?.value;
-            if (!correo) return;
-
-            botonReenvio.disabled = true;
-            try {
-                const respuesta = await fetch('/api/auth/resend-code', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ correo })
-                });
-                const resultado = await respuesta.json();
-                const mensaje = document.querySelector(`${selectorPanel} [data-auth-message]`);
-                mostrarMensaje(mensaje, resultado.mensaje, !respuesta.ok);
-            } catch (error) {
-                const mensaje = document.querySelector(`${selectorPanel} [data-auth-message]`);
-                mostrarMensaje(mensaje, 'No fue posible reenviar el código.', true);
-            } finally {
-                botonReenvio.disabled = false;
-            }
-        });
-    });
-});
-
-function mostrarMensaje(elemento, texto, esError) {
+const mostrarMensaje = (elemento, mensaje, tipo = 'error') => {
     if (!elemento) return;
-    elemento.textContent = texto;
-    elemento.className = `auth-message ${esError ? 'auth-message-error' : 'auth-message-success'}`;
+
+    elemento.textContent = mensaje;
+    elemento.className = `auth-message auth-message-${tipo}`;
+};
+
+const enviarSolicitud = async (url, datos) => {
+    const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(datos)
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'Ocurrió un error.');
+    }
+
+    return resultado;
+};
+
+// Limpiar campos al entrar a las páginas
+if (loginForm) {
+    loginForm.reset();
+
+    window.addEventListener('pageshow', () => {
+        loginForm.reset();
+
+        const codigo = document.getElementById('login-verification-code');
+
+        if (codigo) {
+            codigo.value = '';
+        }
+    });
+}
+
+if (registerForm) {
+    registerForm.reset();
+}
+
+// Registro de usuario
+if (registerForm) {
+    registerForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const nombre = document.getElementById('nombre').value.trim();
+        const correo = document.getElementById('correo').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (password !== confirmPassword) {
+            mostrarMensaje(registerMessage, 'Las contraseñas no coinciden.');
+            return;
+        }
+
+        const boton = registerForm.querySelector('button[type="submit"]');
+        boton.disabled = true;
+
+        try {
+            const resultado = await enviarSolicitud('/api/auth/register', {
+                nombre,
+                correo,
+                password
+            });
+
+            correoRegistro = resultado.correo;
+            sessionStorage.setItem('correoRegistro', correoRegistro);
+
+            registerForm.reset();
+            verificationPanel.hidden = false;
+            registerForm.hidden = true;
+
+            mostrarMensaje(registerMessage, resultado.mensaje, 'success');
+        } catch (error) {
+            mostrarMensaje(registerMessage, error.message);
+        } finally {
+            boton.disabled = false;
+        }
+    });
+}
+
+// Verificación del correo
+if (verificationForm) {
+    verificationForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const codigoInput = document.getElementById('verification-code');
+        const codigo = codigoInput.value.trim();
+        const boton = verificationForm.querySelector('button[type="submit"]');
+
+        boton.disabled = true;
+
+        try {
+            const resultado = await enviarSolicitud('/api/auth/verify-code', {
+                correo: correoRegistro,
+                codigo
+            });
+
+            codigoInput.value = '';
+            mostrarMensaje(registerMessage, resultado.mensaje, 'success');
+
+            sessionStorage.removeItem('correoRegistro');
+
+            verificationForm.hidden = true;
+
+            if (resendButton) {
+                resendButton.hidden = true;
+            }
+
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 2000);
+        } catch (error) {
+            mostrarMensaje(registerMessage, error.message);
+        } finally {
+            boton.disabled = false;
+        }
+    });
+}
+
+// Reenviar código de registro
+if (resendButton) {
+    resendButton.addEventListener('click', async () => {
+        resendButton.disabled = true;
+
+        try {
+            const resultado = await enviarSolicitud('/api/auth/resend-code', {
+                correo: correoRegistro
+            });
+
+            mostrarMensaje(registerMessage, resultado.mensaje, 'success');
+        } catch (error) {
+            mostrarMensaje(registerMessage, error.message);
+        } finally {
+            resendButton.disabled = false;
+        }
+    });
+}
+
+// Inicio de sesión
+if (loginForm) {
+    loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const correoInput = document.getElementById('login-correo');
+        const passwordInput = document.getElementById('login-password');
+
+        const correo = correoInput.value.trim();
+        const password = passwordInput.value;
+
+        const boton = loginForm.querySelector('button[type="submit"]');
+        boton.disabled = true;
+
+        try {
+            const resultado = await enviarSolicitud('/api/auth/login', {
+                correo,
+                password
+            });
+
+            correoLogin = resultado.correo;
+            sessionStorage.setItem('correoLogin', correoLogin);
+
+            loginForm.reset();
+
+            loginVerificationPanel.hidden = false;
+            loginForm.hidden = true;
+
+            mostrarMensaje(loginMessage, resultado.mensaje, 'success');
+        } catch (error) {
+            mostrarMensaje(loginMessage, error.message);
+        } finally {
+            boton.disabled = false;
+        }
+    });
+}
+
+// Verificación del inicio de sesión
+if (loginVerificationForm) {
+    loginVerificationForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const codigoInput = document.getElementById('login-verification-code');
+        const codigo = codigoInput.value.trim();
+
+        const boton = loginVerificationForm.querySelector('button[type="submit"]');
+        boton.disabled = true;
+
+        try {
+            const resultado = await enviarSolicitud('/api/auth/verify-login-code', {
+                correo: correoLogin,
+                codigo
+            });
+
+            codigoInput.value = '';
+            sessionStorage.removeItem('correoLogin');
+
+            mostrarMensaje(loginMessage, resultado.mensaje, 'success');
+
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1500);
+        } catch (error) {
+            mostrarMensaje(loginMessage, error.message);
+        } finally {
+            boton.disabled = false;
+        }
+    });
 }

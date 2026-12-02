@@ -47,6 +47,10 @@ body {
     font-size: 16px;
 }
 
+.auth-card form > button {
+    margin-top: 12px;
+}
+
 .auth-card input:focus {
     outline: 2px solid #38bdf8;
     border-color: #38bdf8;

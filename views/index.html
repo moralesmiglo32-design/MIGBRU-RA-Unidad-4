@@ -1,60 +1,324 @@
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MIGBRU Technology Store</title>
+    <meta name="description" content="MIGBRU Technology Store, tu tienda de tecnología.">
+
+    <title>MIGBRU | Technology Store</title>
+
     <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/responsive.css">
 </head>
-<body>
 
-    <header>
-        <nav>
-            <h1>MIGBRU</h1>
+<body class="home-page">
 
-            <ul>
-                <li><a href="/">Inicio</a></li>
-                <li><a href="/products">Productos</a></li>
-                <li><a href="/search">Buscar</a></li>
-                <li><a href="/about">Nosotros</a></li>
-                <li data-auth-nav-item><a href="/login">Iniciar sesión</a></li>
+    <!-- Encabezado -->
+    <header class="main-header">
+
+        <nav class="main-nav">
+
+            <a href="/" class="logo">
+                <img src="/images/logo-migbru.png" alt="MIGBRU Technology Store">
+            </a>
+
+            <ul class="nav-links" id="nav-links">
             </ul>
+
+            <!-- Botón de información del entorno -->
+            <div class="environment-dropdown" id="environment-dropdown">
+
+                <button
+                    type="button"
+                    class="environment-toggle"
+                    id="environment-toggle"
+                    aria-expanded="false"
+                    aria-controls="environment-panel"
+                    aria-label="Mostrar clima y ubicación"
+                >
+
+                    <svg
+                        class="environment-cloud-icon"
+                        viewBox="0 0 64 64"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M18 45h29a11 11 0 0 0 1-22 16 16 0 0 0-30-3A13 13 0 0 0 18 45Z"
+                            fill="#d9efff"
+                            stroke="#1685e8"
+                            stroke-width="3"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M23 29c3-5 8-7 13-6"
+                            fill="none"
+                            stroke="#ffffff"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+
+                    <svg
+                        class="environment-toggle-arrow"
+                        id="environment-arrow"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="m6 9 6 6 6-6"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                </button>
+
+                <!-- Panel desplegable -->
+                <div class="environment-panel" id="environment-panel" hidden>
+
+                    <div class="environment-panel-heading">
+                        <h3>Información del entorno</h3>
+                        <p>Datos de tu entorno actual</p>
+                    </div>
+
+                    <div class="environment-panel-cards">
+
+                        <!-- Clima -->
+                        <article class="environment-mini-card weather-mini-card">
+
+                            <div class="environment-mini-heading">
+                                <span class="environment-mini-icon">☀</span>
+                                <h3>Clima actual</h3>
+                            </div>
+
+                            <p id="weather-city">Buscando ubicación...</p>
+
+                            <strong id="weather-temperature">-- °C</strong>
+
+                            <p id="weather-description">
+                                Esperando información del clima...
+                            </p>
+
+                            <div class="weather-details">
+                                <p id="weather-humidity">Humedad: --</p>
+                                <p id="weather-wind">Viento: --</p>
+                            </div>
+
+                        </article>
+
+                        <!-- Ubicación -->
+                        <article class="environment-mini-card location-mini-card">
+
+                            <div class="environment-mini-heading">
+                                <span class="environment-mini-icon">⌖</span>
+                                <h3>Mi ubicación</h3>
+                            </div>
+
+                            <p id="user-location">
+                                Esperando permiso de ubicación...
+                            </p>
+
+                            <iframe
+                                id="environment-map"
+                                class="environment-map"
+                                title="Mapa de la sede principal"
+                                loading="lazy"
+                                referrerpolicy="no-referrer"
+                            ></iframe>
+
+                            <a class="environment-map-link" href="/search">
+                                Buscar puntos de atención
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </nav>
+
     </header>
 
     <main>
+
+        <!-- Bienvenida -->
         <section class="hero">
-            <h2>Bienvenido a MIGBRU Technology Store</h2>
-            <p>Encuentra la tecnología que necesitas en un solo lugar.</p>
-            <a href="/products">Ver productos</a>
+
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+
+                <span class="hero-label">TECNOLOGÍA PARA TODOS</span>
+
+                <h1>El futuro de la tecnología está en tus manos</h1>
+
+                <p>
+                    Descubre productos tecnológicos que combinan innovación,
+                    calidad y comodidad para acompañarte todos los días.
+                </p>
+
+                <a href="/products" class="hero-button">
+                    Explorar productos
+                </a>
+
+            </div>
+
         </section>
 
-        <section class="weather-section">
-            <h2>Clima de tu ubicación</h2>
+        <!-- Beneficios -->
+        <section class="benefits-section">
 
-            <p id="weather-city">Buscando ubicación...</p>
-            <p id="weather-temperature">-- °C</p>
-            <p id="weather-description">Esperando información del clima...</p>
-            <p id="weather-humidity">Humedad: --</p>
-            <p id="weather-wind">Viento: --</p>
+            <article class="benefit-card">
+                <h3>Compra segura</h3>
+                <p>Protección y confianza en tus compras.</p>
+            </article>
+
+            <article class="benefit-card">
+                <h3>Envío rápido</h3>
+                <p>Recibe tus productos sin complicaciones.</p>
+            </article>
+
+            <article class="benefit-card">
+                <h3>Soporte 24/7</h3>
+                <p>Estamos para ayudarte cuando lo necesites.</p>
+            </article>
+
+            <article class="benefit-card">
+                <h3>Calidad garantizada</h3>
+                <p>Productos seleccionados para ti.</p>
+            </article>
+
         </section>
 
-        <section class="location-section">
-            <h2>Tu ubicación</h2>
-            <p id="user-location">Esperando permiso de ubicación...</p>
-            <div id="user-map" aria-label="Mapa de tu ubicación"></div>
+        <!-- Conócenos -->
+        <section class="about-home">
+
+            <div class="about-home-content">
+
+                <span class="section-label">CONÓCENOS</span>
+
+                <h2>Somos MIGBRU Technology Store</h2>
+
+                <p>
+                    Somos una tienda en línea enfocada en ofrecer productos
+                    tecnológicos que faciliten la vida diaria. Nuestro objetivo
+                    es acercar la tecnología a más personas mediante una
+                    experiencia de compra sencilla, confiable y accesible.
+                </p>
+
+            </div>
+
+            <div class="about-home-cards">
+
+                <article class="info-card">
+                    <h3>Nuestra misión</h3>
+                    <p>
+                        Ofrecer productos tecnológicos de calidad y brindar
+                        una experiencia de compra segura y sencilla.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <h3>Nuestra visión</h3>
+                    <p>
+                        Convertirnos en una tienda en línea reconocida por
+                        su confianza, innovación y atención al cliente.
+                    </p>
+                </article>
+
+            </div>
+
+            <article class="home-location-card info-card">
+                <div class="home-location-details">
+                    <span class="section-label">VISÍTANOS</span>
+                    <h3>Sede principal</h3>
+                    <p id="home-location-address">Cargando dirección...</p>
+                    <p>Contacto: contacto@migbru.com</p>
+                    <a href="/search" class="home-location-link">Buscar otros puntos de atención</a>
+                </div>
+                <iframe
+                    id="home-company-map"
+                    title="Mapa de la sede principal"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                ></iframe>
+            </article>
+
         </section>
+
     </main>
 
-    <footer>
-        <p>&copy; 2026 MIGBRU Technology Store. Todos los derechos reservados.</p>
-    </footer>
+    <footer class="site-footer"></footer>
 
+    <!-- JavaScript -->
+    <script src="/js/locations.js"></script>
+    <script src="/js/site-nav.js"></script>
     <script src="/js/main.js"></script>
-    <script src="/js/weather.js"></script>
     <script src="/js/maps.js"></script>
-    <script src="/js/session.js"></script>
+    <script src="/js/weather.js"></script>
+    <script src="/js/site-footer.js"></script>
+
+    <!-- Funcionamiento del desplegable -->
+    <script>
+
+        const environmentDropdown = document.getElementById("environment-dropdown");
+        const environmentToggle = document.getElementById("environment-toggle");
+        const environmentPanel = document.getElementById("environment-panel");
+        const environmentArrow = document.getElementById("environment-arrow");
+
+        environmentToggle.addEventListener("click", function () {
+
+            const isOpen = !environmentPanel.hidden;
+
+            environmentPanel.hidden = isOpen;
+
+            environmentToggle.setAttribute("aria-expanded", String(!isOpen));
+
+            environmentArrow.classList.toggle("is-open", !isOpen);
+
+        });
+
+        document.addEventListener("click", function (event) {
+
+            if (!environmentDropdown.contains(event.target)) {
+
+                environmentPanel.hidden = true;
+
+                environmentToggle.setAttribute("aria-expanded", "false");
+
+                environmentArrow.classList.remove("is-open");
+
+            }
+
+        });
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+
+                environmentPanel.hidden = true;
+
+                environmentToggle.setAttribute("aria-expanded", "false");
+
+                environmentArrow.classList.remove("is-open");
+
+                environmentToggle.focus();
+
+            }
+
+        });
+
+    </script>
 
 </body>
+
 </html>

@@ -1,8 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
     const locationElement = document.getElementById('user-location');
 
+    if (!locationElement) {
+        return;
+    }
+
     if (!navigator.geolocation) {
-        locationElement.textContent = 'Tu navegador no permite obtener la ubicación.';
+        locationElement.textContent =
+            'Tu navegador no permite obtener la ubicación.';
         return;
     }
 

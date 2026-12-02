@@ -1,7 +1,9 @@
-const crypto = require('crypto');
-const productQueries = require('../database/productQueries');
+
 const orderQueries = require('../database/orderQueries');
-const { validarConfiguracion, crearPago } = require('../services/paymentService');
+const {
+    validarConfiguracion,
+    crearEnlacePago
+} = require('../services/paymentService');
 
 const obtenerConfiguracion = (req, res) => {
     const configuracion = validarConfiguracion();
@@ -15,72 +17,134 @@ const obtenerConfiguracion = (req, res) => {
     return res.json({
         applicationId: configuracion.applicationId,
         locationId: configuracion.locationId,
-        environment: process.env.SQUARE_ENVIRONMENT === 'production' ? 'production' : 'sandbox'
+        environment: process.env.SQUARE_ENVIRONMENT === 'production'
+            ? 'production'
+            : 'sandbox'
     });
 };
 
 const procesarPago = async (req, res) => {
+    let pedidoId = null;
+
     try {
-        const productoId = Number(req.body.productoId);
-        const cantidad = Number(req.body.cantidad ?? 1);
-        const sourceId = req.body.sourceId?.trim();
-
-        if (!Number.isInteger(productoId) || productoId <= 0) {
-            return res.status(400).json({ mensaje: 'El producto no es válido.' });
-        }
-        if (!Number.isInteger(cantidad) || cantidad <= 0) {
-            return res.status(400).json({ mensaje: 'La cantidad no es válida.' });
-        }
-        if (!sourceId) {
-            return res.status(400).json({ mensaje: 'Falta el token seguro de pago.' });
+        if (!req.session?.user?.id) {
+            return res.status(401).json({
+                mensaje: 'Debes iniciar sesión para realizar una compra.'
+            });
         }
 
-        const producto = await productQueries.getProductById(productoId);
-        if (!producto) {
-            return res.status(404).json({ mensaje: 'Producto no encontrado.' });
-        }
-        if (Number(producto.stock) < cantidad) {
-            return res.status(409).json({ mensaje: 'No hay existencias suficientes.' });
+        const items = req.body.items;
+
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({
+                mensaje: 'El carrito está vacío o no es válido.'
+            });
         }
 
-        const total = Number((Number(producto.precio) * cantidad).toFixed(2));
-        const amount = Math.round(total * 100);
+        if (items.length > 50) {
+            return res.status(400).json({
+                mensaje: 'El carrito contiene demasiados productos.'
+            });
+        }
 
-        const pago = await crearPago({
-            sourceId,
-            amount,
-            referenceId: String(productoId),
-            note: `${cantidad} unidad(es) de ${producto.nombre}`
+        for (const item of items) {
+            const productoId = Number(item.productoId);
+            const cantidad = Number(item.cantidad);
+
+            if (!Number.isInteger(productoId) || productoId <= 0) {
+                return res.status(400).json({
+                    mensaje: 'Uno de los productos no es válido.'
+                });
+            }
+
+            if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                return res.status(400).json({
+                    mensaje: 'Una de las cantidades no es válida.'
+                });
+            }
+        }
+
+        const productosUnicos = new Set(
+            items.map(item => Number(item.productoId))
+        );
+
+        if (productosUnicos.size !== items.length) {
+            return res.status(400).json({
+                mensaje: 'El carrito contiene productos duplicados.'
+            });
+        }
+
+        const pedido = await orderQueries.createPendingOrder({
+            usuarioId: req.session.user.id,
+            items
         });
 
-        const paymentId = pago.payment?.id || crypto.randomUUID();
+        pedidoId = pedido.pedidoId;
 
-        const pedidoId = await orderQueries.createOrder({
-            usuarioId: req.session?.user?.id || null,
-            productoId,
-            cantidad,
-            total,
-            estado: 'pagado',
-            paymentId
+        const enlace = await crearEnlacePago({
+            items: pedido.items.map(item => ({
+                nombre: item.nombre,
+                precio: item.precio,
+                cantidad: item.cantidad
+            })),
+            referenceId: String(pedidoId),
+            note: `Pedido MIGBRU #${pedidoId}`
+        });
+
+        await orderQueries.updatePaymentLink({
+            pedidoId,
+            squareOrderId: enlace.orderId,
+            paymentLinkId: enlace.paymentLinkId
         });
 
         return res.status(201).json({
-            mensaje: 'Pago realizado correctamente.',
+            mensaje: 'Enlace de pago creado correctamente.',
             pedidoId,
-            paymentId,
-            total
+            total: pedido.total,
+            moneda: process.env.SQUARE_CURRENCY || 'MXN',
+            url: enlace.url
         });
+
     } catch (error) {
-        if (error.message === 'PRODUCT_NOT_FOUND') {
-            return res.status(404).json({ mensaje: 'Producto no encontrado.' });
-        }
-        if (error.message === 'OUT_OF_STOCK') {
-            return res.status(409).json({ mensaje: 'No hay existencias suficientes.' });
+        if (pedidoId !== null) {
+            try {
+                await orderQueries.updateOrderStatus({
+                    pedidoId,
+                    estado: 'error'
+                });
+            } catch (updateError) {
+                console.error('No se pudo actualizar el pedido:', updateError);
+            }
         }
 
-        console.error('Error al procesar pago:', error);
-        return res.status(500).json({ mensaje: 'No fue posible procesar el pago.' });
+        if (error.message === 'INVALID_PRODUCT' ||
+            error.message === 'INVALID_QUANTITY') {
+            return res.status(400).json({
+                mensaje: 'Los datos de uno de los productos no son válidos.'
+            });
+        }
+
+        if (error.message === 'PRODUCT_NOT_FOUND') {
+            return res.status(404).json({
+                mensaje: 'Uno de los productos no fue encontrado.'
+            });
+        }
+
+        if (error.message === 'OUT_OF_STOCK') {
+            return res.status(409).json({
+                mensaje: 'No hay existencias suficientes de uno de los productos.'
+            });
+        }
+
+        console.error('Error al crear el enlace de pago:', error);
+
+        return res.status(500).json({
+            mensaje: 'No fue posible crear el enlace de pago.'
+        });
     }
 };
 
-module.exports = { obtenerConfiguracion, procesarPago };
+module.exports = {
+    obtenerConfiguracion,
+    procesarPago
+};
