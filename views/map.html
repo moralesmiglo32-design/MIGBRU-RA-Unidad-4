@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa | MIGBRU</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <h1>MIGBRU</h1>
+
+            <ul id="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/products">Productos</a></li>
+                <li><a href="/map" class="active">Mapa</a></li>
+                <li><a href="/login">Iniciar sesión</a></li>
+                <li><a href="/register">Crear cuenta</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="about-header">
+            <h2>Mapa de ubicación</h2>
+            <p>Consulta tu ubicación actual en el mapa de MIGBRU.</p>
+        </section>
+
+        <section class="about-section">
+            <h2>Tu ubicación actual</h2>
+            <p id="user-location">Esperando permiso de ubicación...</p>
+            <div id="user-map" aria-label="Mapa de tu ubicación"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MIGBRU Technology Store. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/maps.js"></script>
+
+</body>
+</html>

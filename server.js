@@ -9,11 +9,21 @@ const weatherRoutes = require('./src/routes/weatherRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const searchRoutes = require('./src/routes/searchRoutes');
 const paymentRoutes = require('./src/routes/paymentRoutes');
+const { recibirWebhook } = require('./src/controllers/paymentWebhookController');
 const { obtenerApiKey } = require('./src/services/mapsService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
+    // Webhook de Square: recibe el cuerpo original
+console.log('MIGBRU: registrando ruta del webhook');
+
+app.post(
+    '/api/payments/webhook',
+    express.raw({ type: 'application/json' }),
+    recibirWebhook
+);
 // Configuracion general
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -77,6 +87,11 @@ app.get('/search', (req, res) => {
 // Informacion de la empresa
 app.get('/about', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'about.html'));
+});
+
+// Mapa de ubicación
+app.get('/map', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'map.html'));
 });
 
 // Configuración pública de Google Maps

@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,26 +12,143 @@
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/responsive.css">
 </head>
+
 <body>
 
     <!-- Encabezado -->
     <header class="main-header">
-        <nav class="main-nav">
-            <a href="/" class="logo">MIGBRU<span>.</span></a>
 
-            <ul class="nav-links">
+        <nav class="main-nav">
+
+            <a href="/" class="logo">
+                <img src="/images/logo-migbru.png" alt="MIGBRU Technology Store">
+            </a>
+
+            <ul class="nav-links" id="nav-links">
                 <li><a href="/" class="active">Inicio</a></li>
                 <li><a href="/products">Productos</a></li>
                 <li><a href="/map">Mapa</a></li>
                 <li><a href="/login">Iniciar sesión</a></li>
+                <li><a href="/register">Crear cuenta</a></li>
             </ul>
+
+            <!-- Botón de información del entorno -->
+            <div class="environment-dropdown" id="environment-dropdown">
+
+                <button
+                    type="button"
+                    class="environment-toggle"
+                    id="environment-toggle"
+                    aria-expanded="false"
+                    aria-controls="environment-panel"
+                    aria-label="Mostrar clima y ubicación"
+                >
+
+                    <svg
+                        class="environment-cloud-icon"
+                        viewBox="0 0 64 64"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M18 45h29a11 11 0 0 0 1-22 16 16 0 0 0-30-3A13 13 0 0 0 18 45Z"
+                            fill="#d9efff"
+                            stroke="#1685e8"
+                            stroke-width="3"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M23 29c3-5 8-7 13-6"
+                            fill="none"
+                            stroke="#ffffff"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+
+                    <svg
+                        class="environment-toggle-arrow"
+                        id="environment-arrow"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="m6 9 6 6 6-6"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                </button>
+
+                <!-- Panel desplegable -->
+                <div class="environment-panel" id="environment-panel" hidden>
+
+                    <div class="environment-panel-heading">
+                        <strong>Información del entorno</strong>
+                        <span>Datos de tu entorno actual</span>
+                    </div>
+
+                    <div class="environment-panel-cards">
+
+                        <!-- Clima -->
+                        <article class="environment-mini-card weather-mini-card">
+
+                            <div class="environment-mini-heading">
+                                <span class="environment-mini-icon">☀</span>
+                                <h3>Clima actual</h3>
+                            </div>
+
+                            <p id="weather-city">Buscando ubicación...</p>
+
+                            <strong id="weather-temperature">-- °C</strong>
+
+                            <p id="weather-description">
+                                Esperando información del clima...
+                            </p>
+
+                            <div class="weather-details">
+                                <p id="weather-humidity">Humedad: --</p>
+                                <p id="weather-wind">Viento: --</p>
+                            </div>
+
+                        </article>
+
+                        <!-- Ubicación -->
+                        <article class="environment-mini-card location-mini-card">
+
+                            <div class="environment-mini-heading">
+                                <span class="environment-mini-icon">⌖</span>
+                                <h3>Mi ubicación</h3>
+                            </div>
+
+                            <p id="user-location">
+                                Esperando permiso de ubicación...
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </nav>
+
     </header>
 
     <main>
 
         <!-- Bienvenida -->
         <section class="hero">
+
+            <div class="hero-overlay"></div>
+
             <div class="hero-content">
 
                 <span class="hero-label">TECNOLOGÍA PARA TODOS</span>
@@ -47,6 +165,7 @@
                 </a>
 
             </div>
+
         </section>
 
         <!-- Beneficios -->
@@ -96,7 +215,6 @@
 
                 <article class="info-card">
                     <h3>Nuestra misión</h3>
-
                     <p>
                         Ofrecer productos tecnológicos de calidad y brindar
                         una experiencia de compra segura y sencilla.
@@ -105,88 +223,10 @@
 
                 <article class="info-card">
                     <h3>Nuestra visión</h3>
-
                     <p>
                         Convertirnos en una tienda en línea reconocida por
                         su confianza, innovación y atención al cliente.
                     </p>
-                </article>
-
-            </div>
-
-        </section>
-
-        <!-- Clima y ubicación -->
-        <section class="environment-section">
-
-            <div class="environment-heading">
-
-                <span class="section-label">INFORMACIÓN EN TIEMPO REAL</span>
-
-                <h2>Tu entorno, siempre conectado</h2>
-
-                <p>
-                    Consulta las condiciones del clima y tu ubicación actual.
-                </p>
-
-            </div>
-
-            <div class="environment-cards">
-
-                <!-- Tarjeta del clima -->
-                <article class="weather-section environment-card">
-
-                    <div class="environment-card-heading">
-
-                        <span class="environment-icon">☁</span>
-
-                        <div>
-                            <h3>Clima actual</h3>
-                            <p>Condiciones meteorológicas</p>
-                        </div>
-
-                    </div>
-
-                    <p id="weather-city">Buscando ubicación...</p>
-
-                    <p id="weather-temperature">-- °C</p>
-
-                    <p id="weather-description">
-                        Esperando información del clima...
-                    </p>
-
-                    <div class="weather-details">
-
-                        <p id="weather-humidity">Humedad: --</p>
-
-                        <p id="weather-wind">Viento: --</p>
-
-                    </div>
-
-                </article>
-
-                <!-- Tarjeta de ubicación -->
-                <article class="location-section environment-card">
-
-                    <div class="environment-card-heading">
-
-                        <span class="environment-icon">⌖</span>
-
-                        <div>
-                            <h3>Mi ubicación</h3>
-                            <p>Localización de tu dispositivo</p>
-                        </div>
-
-                    </div>
-
-                    <div class="location-information">
-
-                        <p id="user-location">
-                            Esperando permiso de ubicación...
-                        </p>
-
-                    </div>
-
                 </article>
 
             </div>
@@ -211,5 +251,58 @@
     <script src="/js/main.js"></script>
     <script src="/js/weather.js"></script>
 
+    <!-- Funcionamiento del desplegable -->
+    <script>
+
+        const environmentDropdown = document.getElementById("environment-dropdown");
+        const environmentToggle = document.getElementById("environment-toggle");
+        const environmentPanel = document.getElementById("environment-panel");
+        const environmentArrow = document.getElementById("environment-arrow");
+
+        environmentToggle.addEventListener("click", function () {
+
+            const isOpen = !environmentPanel.hidden;
+
+            environmentPanel.hidden = isOpen;
+
+            environmentToggle.setAttribute("aria-expanded", String(!isOpen));
+
+            environmentArrow.classList.toggle("is-open", !isOpen);
+
+        });
+
+        document.addEventListener("click", function (event) {
+
+            if (!environmentDropdown.contains(event.target)) {
+
+                environmentPanel.hidden = true;
+
+                environmentToggle.setAttribute("aria-expanded", "false");
+
+                environmentArrow.classList.remove("is-open");
+
+            }
+
+        });
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+
+                environmentPanel.hidden = true;
+
+                environmentToggle.setAttribute("aria-expanded", "false");
+
+                environmentArrow.classList.remove("is-open");
+
+                environmentToggle.focus();
+
+            }
+
+        });
+
+    </script>
+
 </body>
+
 </html>
