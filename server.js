@@ -9,6 +9,7 @@ const weatherRoutes = require('./src/routes/weatherRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const searchRoutes = require('./src/routes/searchRoutes');
 const paymentRoutes = require('./src/routes/paymentRoutes');
+const cartRoutes = require('./src/routes/cartRoutes');
 const { recibirWebhook } = require('./src/controllers/paymentWebhookController');
 
 const app = express();
@@ -54,6 +55,7 @@ app.use('/api/search', searchRoutes);
 
 // Rutas de pagos
 app.use('/api/payments', paymentRoutes);
+app.use('/api/cart', cartRoutes);
 
 // Archivos CSS, JavaScript e imagenes
 app.use(express.static(path.join(__dirname, 'public')));

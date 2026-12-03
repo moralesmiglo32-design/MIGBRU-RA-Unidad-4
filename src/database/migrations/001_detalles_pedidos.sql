@@ -2,8 +2,7 @@
 -- Agregar identificadores de Square a los pedidos
 ALTER TABLE pedidos
     ADD COLUMN square_order_id VARCHAR(100) NULL,
-    ADD COLUMN payment_link_id VARCHAR(100) NULL,
-    ADD COLUMN payment_id VARCHAR(100) NULL;
+    ADD COLUMN payment_link_id VARCHAR(100) NULL;
 
 -- Guardar los productos que pertenecen a cada pedido
 CREATE TABLE detalle_pedidos (

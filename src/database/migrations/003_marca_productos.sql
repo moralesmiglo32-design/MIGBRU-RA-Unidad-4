@@ -1,0 +1,2 @@
+ALTER TABLE productos
+    ADD COLUMN marca VARCHAR(100) NULL;

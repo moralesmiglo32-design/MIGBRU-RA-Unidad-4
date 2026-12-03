@@ -31,32 +31,7 @@ const obtenerCliente = () => {
     });
 };
 
-const crearPago = async ({ sourceId, amount, referenceId, note }) => {
-    const configuracion = validarConfiguracion();
-
-    if (!configuracion.completa) {
-        throw new Error('Square no está configurado completamente.');
-    }
-
-    const client = obtenerCliente();
-
-    const respuesta = await client.payments.create({
-        sourceId,
-        idempotencyKey: crypto.randomUUID(),
-        amountMoney: {
-            amount: BigInt(amount),
-            currency: process.env.SQUARE_CURRENCY || 'MXN'
-        },
-        autocomplete: true,
-        locationId: configuracion.locationId,
-        referenceId,
-        note
-    });
-
-    return respuesta.data;
-};
-
-const crearEnlacePago = async ({ items, referenceId, note }) => {
+const crearEnlacePago = async ({ items, referenceId, note, redirectUrl }) => {
     const configuracion = validarConfiguracion();
 
     if (!configuracion.completa) {
@@ -74,7 +49,7 @@ const crearEnlacePago = async ({ items, referenceId, note }) => {
         }
     }));
 
-    const respuesta = await client.checkout.paymentLinks.create({
+    const paymentLinkRequest = {
         idempotencyKey: crypto.randomUUID(),
         description: 'Compra en MIGBRU',
         order: {
@@ -83,7 +58,13 @@ const crearEnlacePago = async ({ items, referenceId, note }) => {
             lineItems
         },
         paymentNote: note
-    });
+    };
+
+    if (redirectUrl) {
+        paymentLinkRequest.checkoutOptions = { redirectUrl };
+    }
+
+    const respuesta = await client.checkout.paymentLinks.create(paymentLinkRequest);
 
     const paymentLink = respuesta.paymentLink;
 
@@ -100,6 +81,5 @@ const crearEnlacePago = async ({ items, referenceId, note }) => {
 
 module.exports = {
     validarConfiguracion,
-    crearPago,
     crearEnlacePago
 };

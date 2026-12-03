@@ -68,6 +68,11 @@
             <p>Cargando productos...</p>
         </section>
 
+        <section class="order-history" id="order-history" hidden>
+            <h2>Historial de compras</h2>
+            <div id="order-history-items"></div>
+        </section>
+
         <section class="cart-section" id="cart-section" hidden>
             <div class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-title">
                 <div class="cart-header">
@@ -109,11 +114,17 @@
             <div class="store-message-actions">
                 <button type="button" id="store-message-cancel">Cerrar</button>
                 <button type="button" id="store-message-confirm" hidden>Continuar</button>
+                <a id="store-message-login" href="/login" hidden>Iniciar sesión</a>
+                <a id="store-message-register" href="/register" hidden>Crear cuenta</a>
             </div>
         </div>
     </dialog>
 
     <script src="/js/site-nav.js"></script>
+    <script src="/js/locations.js"></script>
+    <script src="/js/maps.js"></script>
+    <script src="/js/weather.js"></script>
+    <script src="/js/main.js"></script>
     <script src="/js/products.js"></script>
     <script src="/js/site-footer.js"></script>
 

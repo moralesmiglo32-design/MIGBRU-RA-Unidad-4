@@ -88,7 +88,10 @@ const procesarPago = async (req, res) => {
                 cantidad: item.cantidad
             })),
             referenceId: String(pedidoId),
-            note: `Pedido MIGBRU #${pedidoId}`
+            note: `Pedido MIGBRU #${pedidoId}`,
+            redirectUrl: process.env.APP_URL
+                ? new URL(`/products?pedido=${pedidoId}`, process.env.APP_URL).toString()
+                : undefined
         });
 
         await orderQueries.updatePaymentLink({
@@ -144,7 +147,40 @@ const procesarPago = async (req, res) => {
     }
 };
 
+const obtenerHistorial = async (req, res) => {
+    try {
+        const pedidos = await orderQueries.getUserOrderHistory(req.session.user.id);
+        return res.json({ pedidos });
+    } catch (error) {
+        console.error('Error al obtener el historial de compras:', error);
+        return res.status(500).json({ mensaje: 'No fue posible obtener el historial de compras.' });
+    }
+};
+
+const obtenerEstadoPedido = async (req, res) => {
+    const pedidoId = Number(req.params.id);
+    if (!Number.isInteger(pedidoId) || pedidoId <= 0) {
+        return res.status(400).json({ mensaje: 'El pedido indicado no es válido.' });
+    }
+
+    try {
+        const pedido = await orderQueries.getUserOrder({
+            pedidoId,
+            usuarioId: req.session.user.id
+        });
+        if (!pedido) {
+            return res.status(404).json({ mensaje: 'No se encontró el pedido.' });
+        }
+        return res.json(pedido);
+    } catch (error) {
+        console.error('Error al consultar el estado del pedido:', error);
+        return res.status(500).json({ mensaje: 'No fue posible consultar el estado del pedido.' });
+    }
+};
+
 module.exports = {
     obtenerConfiguracion,
-    procesarPago
+    procesarPago,
+    obtenerHistorial,
+    obtenerEstadoPedido
 };

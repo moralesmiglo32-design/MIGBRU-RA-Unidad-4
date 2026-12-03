@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const {
     getUserByEmail,
@@ -10,7 +11,7 @@ const {
 } = require('../database/userQueries');
 
 const correoValido = (correo) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
-const crearCodigo = () => String(Math.floor(100000 + Math.random() * 900000));
+const crearCodigo = () => String(crypto.randomInt(100000, 1000000));
 
 const enviarCodigo = async (correo, codigo, asunto, titulo) => {
     const transport = nodemailer.createTransport({
@@ -100,7 +101,15 @@ const verificarRegistro = async (req, res) => {
             return res.status(400).json({ mensaje: 'El código no coincide.' });
         }
 
-        return res.json({ mensaje: 'Correo verificado correctamente. Ya puedes iniciar sesión.' });
+        req.session.user = {
+            id: usuario.id,
+            nombre: usuario.nombre,
+            correo: usuario.correo
+        };
+        return res.json({
+            mensaje: 'Correo verificado. Tu sesión está iniciada.',
+            usuario: req.session.user
+        });
     } catch (error) {
         console.error('Error al verificar registro:', error);
         return res.status(500).json({ mensaje: 'No fue posible verificar el código.' });

@@ -16,19 +16,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const storeMessageText = document.getElementById('store-message-text');
     const storeMessageCancel = document.getElementById('store-message-cancel');
     const storeMessageConfirm = document.getElementById('store-message-confirm');
+    const storeMessageLogin = document.getElementById('store-message-login');
+    const storeMessageRegister = document.getElementById('store-message-register');
+    const orderHistory = document.getElementById('order-history');
+    const orderHistoryItems = document.getElementById('order-history-items');
 
     let products = [];
     let cart = [];
+    let usuario = null;
     let messageResolver = null;
+    let cartSavePromise = Promise.resolve();
     let productQuery = '';
     let productSortOrder = 'default';
     const usdToMxn = 17;
-
-    try {
-        cart = JSON.parse(localStorage.getItem('migbru-cart')) || [];
-    } catch (error) {
-        cart = [];
-    }
 
     const formatPrice = (price) => {
         return Number(price).toLocaleString('es-MX', {
@@ -85,10 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${description}${separator}${additionalDescription.text}`;
     };
 
-    const saveCart = () => {
-        localStorage.setItem('migbru-cart', JSON.stringify(cart));
-    };
-
     const closeMessage = (confirmed = false) => {
         if (storeMessage.open) {
             storeMessage.close();
@@ -105,6 +101,19 @@ document.addEventListener('DOMContentLoaded', () => {
         storeMessageText.textContent = message;
         storeMessageCancel.textContent = 'Cerrar';
         storeMessageConfirm.hidden = true;
+        storeMessageLogin.hidden = true;
+        storeMessageRegister.hidden = true;
+        storeMessage.showModal();
+    };
+
+    const showLoginRequired = () => {
+        storeMessageTitle.textContent = 'Inicia sesión';
+        storeMessageText.textContent =
+            'Es necesario iniciar sesión para agregar productos al carrito y comprar.';
+        storeMessageCancel.textContent = 'Cerrar';
+        storeMessageConfirm.hidden = true;
+        storeMessageLogin.hidden = false;
+        storeMessageRegister.hidden = false;
         storeMessage.showModal();
     };
 
@@ -114,6 +123,8 @@ document.addEventListener('DOMContentLoaded', () => {
         storeMessageCancel.textContent = 'Cancelar';
         storeMessageConfirm.textContent = confirmLabel;
         storeMessageConfirm.hidden = false;
+        storeMessageLogin.hidden = true;
+        storeMessageRegister.hidden = true;
         storeMessage.showModal();
 
         return new Promise((resolve) => {
@@ -346,7 +357,50 @@ document.addEventListener('DOMContentLoaded', () => {
             `≈ ${formatPriceUSD(subtotal)}`;
 
         updateCartCount();
-        saveCart();
+    };
+
+    const saveCart = () => {
+        cartSavePromise = cartSavePromise.then(async () => {
+            if (!usuario) {
+                cart = [];
+                renderCart();
+                return;
+            }
+
+            const response = await fetch('/api/cart', {
+                method: 'PUT',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    items: cart.map((item) => ({
+                        productoId: item.id,
+                        cantidad: item.cantidad
+                    }))
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.mensaje || 'No fue posible guardar el carrito.');
+            }
+
+            cart = result.items;
+            renderCart();
+        }).catch(async (error) => {
+            console.error('Error al guardar el carrito:', error);
+            showNotice('No se pudo guardar el carrito', error.message);
+            try {
+                const response = await fetch('/api/cart', { credentials: 'same-origin' });
+                if (response.ok) {
+                    const result = await response.json();
+                    cart = result.items;
+                    renderCart();
+                }
+            } catch (loadError) {
+                console.error('Error al restaurar el carrito:', loadError);
+            }
+        });
+
+        return cartSavePromise;
     };
 
     const addToCart = (product, quantity = 1) => {
@@ -384,6 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         renderCart();
+        saveCart();
         return true;
     };
 
@@ -422,6 +477,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (!usuario) {
+            showLoginRequired();
+            return;
+        }
+
         const quantityDisplay = button.closest('.product-card').querySelector('.product-quantity');
         const quantity = Number(quantityDisplay.textContent);
 
@@ -433,8 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             beginCheckout(
                 [{ productoId: Number(product.id), cantidad: quantity }],
-                button,
-                () => addToCart(product, quantity)
+                button
             );
             return;
         }
@@ -484,6 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         renderCart();
+        saveCart();
     });
 
     const openCart = () => {
@@ -516,7 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     
-    const beginCheckout = async (items, button, addCurrentProductToCartOnLogin = null) => {
+    const beginCheckout = async (items, button) => {
         const originalButtonText = button.textContent;
         button.disabled = true;
         button.textContent = 'Preparando pago...';
@@ -533,19 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (response.status === 401) {
-                const iniciarSesion = await askForConfirmation(
-                    'Inicia sesión',
-                    'Necesitas iniciar sesión antes de realizar una compra.',
-                    'Iniciar sesión'
-                );
-
-                if (iniciarSesion) {
-                    if (addCurrentProductToCartOnLogin &&
-                        !addCurrentProductToCartOnLogin()) {
-                        return;
-                    }
-                    window.location.href = '/login';
-                }
+                showLoginRequired();
                 return;
             }
 
@@ -570,9 +618,103 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const renderHistory = (pedidos) => {
+        orderHistoryItems.replaceChildren();
+        if (pedidos.length === 0) {
+            const empty = document.createElement('p');
+            empty.textContent = 'Aún no tienes compras registradas.';
+            orderHistoryItems.appendChild(empty);
+            return;
+        }
+
+        pedidos.forEach((pedido) => {
+            const card = document.createElement('article');
+            card.className = 'order-history-card';
+            const date = new Date(pedido.fecha);
+            const formattedDate = Number.isNaN(date.getTime())
+                ? 'Fecha no disponible'
+                : date.toLocaleString('es-MX');
+            const items = pedido.items.map((item) =>
+                `<li>${escapeHTML(item.nombre)} — ${item.cantidad} × ${formatPrice(item.precio)}</li>`
+            ).join('');
+            card.innerHTML = `
+                <h3>Pedido #${Number(pedido.id)} · ${formattedDate}</h3>
+                <ul>${items}</ul>
+                <p>Total: <strong>${formatPrice(pedido.total)}</strong></p>
+            `;
+            orderHistoryItems.appendChild(card);
+        });
+    };
+
+    const loadHistory = async () => {
+        if (!usuario) {
+            orderHistory.hidden = true;
+            return;
+        }
+
+        orderHistory.hidden = false;
+        const response = await fetch('/api/payments/history', {
+            credentials: 'same-origin'
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.mensaje || 'No fue posible cargar el historial.');
+        }
+        renderHistory(result.pedidos);
+    };
+
+    const handlePaymentReturn = async () => {
+        const orderId = new URLSearchParams(window.location.search).get('pedido');
+        if (!orderId || !usuario) return;
+
+        try {
+            let pedido;
+            for (let attempt = 0; attempt < 12; attempt++) {
+                const response = await fetch(`/api/payments/orders/${encodeURIComponent(orderId)}`, {
+                    credentials: 'same-origin'
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.mensaje || 'No fue posible confirmar el pedido.');
+                }
+                pedido = result;
+                if (pedido.estado !== 'pendiente') break;
+                await new Promise((resolve) => setTimeout(resolve, 1500));
+            }
+
+            if (pedido.estado === 'pagado') {
+                const cartResponse = await fetch('/api/cart', {
+                    credentials: 'same-origin'
+                });
+                const cartResult = await cartResponse.json();
+                if (!cartResponse.ok) {
+                    throw new Error(cartResult.mensaje || 'No fue posible actualizar el carrito.');
+                }
+                cart = cartResult.items;
+                renderCart();
+                await loadHistory();
+                showNotice('Compra exitosa', 'Tu pago fue confirmado y el historial de compras se actualizó.');
+                window.history.replaceState({}, '', window.location.pathname);
+            } else {
+                showNotice(
+                    'Pago pendiente',
+                    'Aún no recibimos la confirmación de Square. El carrito se conservará hasta confirmar el pago.'
+                );
+            }
+        } catch (error) {
+            console.error('Error al confirmar el regreso del pago:', error);
+            showNotice('No se pudo confirmar la compra', error.message);
+        }
+    };
+
     checkoutButton.addEventListener('click', async () => {
         if (cart.length === 0) {
             showNotice('Carrito vacío', 'Agrega productos al carrito antes de continuar.');
+            return;
+        }
+
+        if (!usuario) {
+            showLoginRequired();
             return;
         }
 
@@ -615,6 +757,40 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    renderCart();
-    loadProducts();
+    const initialize = async () => {
+        try {
+            const sessionResponse = await fetch('/api/auth/session', {
+                credentials: 'same-origin'
+            });
+            if (sessionResponse.ok) {
+                const sessionResult = await sessionResponse.json();
+                usuario = sessionResult.autenticado ? sessionResult.usuario : null;
+            } else if (sessionResponse.status !== 401) {
+                throw new Error('No fue posible verificar la sesión.');
+            }
+
+            if (usuario) {
+                const cartResponse = await fetch('/api/cart', {
+                    credentials: 'same-origin'
+                });
+                const cartResult = await cartResponse.json();
+                if (!cartResponse.ok) {
+                    throw new Error(cartResult.mensaje || 'No fue posible cargar el carrito.');
+                }
+                cart = cartResult.items;
+            }
+
+            renderCart();
+            await loadProducts();
+            await loadHistory();
+            await handlePaymentReturn();
+        } catch (error) {
+            console.error('Error al iniciar la tienda:', error);
+            showNotice('No se pudo cargar tu cuenta', error.message);
+            renderCart();
+            await loadProducts();
+        }
+    };
+
+    initialize();
 });

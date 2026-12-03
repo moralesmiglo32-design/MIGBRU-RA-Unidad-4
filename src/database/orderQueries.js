@@ -119,7 +119,7 @@ const confirmOrderPayment = async ({ squareOrderId, paymentId, amount, currency 
         await connection.beginTransaction();
 
         const [rows] = await connection.query(
-            `SELECT id, total, estado, payment_id
+            `SELECT id, usuario_id, total, estado, payment_id
              FROM pedidos
              WHERE square_order_id = ?
              FOR UPDATE`,
@@ -170,6 +170,21 @@ const confirmOrderPayment = async ({ squareOrderId, paymentId, amount, currency 
             [paymentId, pedido.id]
         );
 
+        await connection.query(
+            `UPDATE carrito_items
+             INNER JOIN detalle_pedidos
+                 ON detalle_pedidos.producto_id = carrito_items.producto_id
+             SET carrito_items.cantidad =
+                 GREATEST(0, carrito_items.cantidad - detalle_pedidos.cantidad)
+             WHERE detalle_pedidos.pedido_id = ?
+               AND carrito_items.usuario_id = ?`,
+            [pedido.id, pedido.usuario_id]
+        );
+        await connection.query(
+            'DELETE FROM carrito_items WHERE usuario_id = ? AND cantidad = 0',
+            [pedido.usuario_id]
+        );
+
         await connection.commit();
 
         return { actualizado: true };
@@ -182,9 +197,71 @@ const confirmOrderPayment = async ({ squareOrderId, paymentId, amount, currency 
     }
 };
 
+const getUserOrderHistory = async (usuarioId) => {
+    const [rows] = await db.query(
+        `SELECT p.id AS pedido_id, p.total, p.fecha_pedido,
+                d.producto_id, d.nombre_producto, d.precio_unitario,
+                d.cantidad, d.subtotal
+         FROM pedidos p
+         INNER JOIN detalle_pedidos d ON d.pedido_id = p.id
+         WHERE p.usuario_id = ? AND p.estado = 'pagado'
+         ORDER BY p.fecha_pedido DESC, p.id DESC, d.id ASC`,
+        [usuarioId]
+    );
+
+    const pedidos = new Map();
+    rows.forEach((row) => {
+        if (!pedidos.has(row.pedido_id)) {
+            pedidos.set(row.pedido_id, {
+                id: row.pedido_id,
+                total: Number(row.total),
+                fecha: row.fecha_pedido,
+                items: []
+            });
+        }
+
+        pedidos.get(row.pedido_id).items.push({
+            productoId: row.producto_id,
+            nombre: row.nombre_producto,
+            precio: Number(row.precio_unitario),
+            cantidad: row.cantidad,
+            subtotal: Number(row.subtotal)
+        });
+    });
+
+    return Array.from(pedidos.values());
+};
+
+const getUserOrder = async ({ pedidoId, usuarioId }) => {
+    const [rows] = await db.query(
+        `SELECT p.id, p.estado, d.producto_id, d.cantidad
+         FROM pedidos p
+         LEFT JOIN detalle_pedidos d ON d.pedido_id = p.id
+         WHERE p.id = ? AND p.usuario_id = ?`,
+        [pedidoId, usuarioId]
+    );
+
+    if (rows.length === 0) {
+        return null;
+    }
+
+    return {
+        id: rows[0].id,
+        estado: rows[0].estado,
+        items: rows
+            .filter((row) => row.producto_id !== null)
+            .map((row) => ({
+                productoId: row.producto_id,
+                cantidad: row.cantidad
+            }))
+    };
+};
+
 module.exports = {
     createPendingOrder,
     updatePaymentLink,
     updateOrderStatus,
-    confirmOrderPayment
+    confirmOrderPayment,
+    getUserOrderHistory,
+    getUserOrder
 };

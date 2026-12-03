@@ -126,6 +126,28 @@ header:not(.main-header) nav ul a.active {
     color: #1685e8;
 }
 
+.nav-user-greeting {
+    color: #174c83;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.nav-logout {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #34445c;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-logout:hover {
+    color: #1685e8;
+}
+
 /* Botón del clima */
 
 .environment-dropdown {
@@ -1323,6 +1345,47 @@ body.cart-open {
 
 .store-message-content {
     padding: 26px;
+}
+
+.store-message-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    background: #e8f3ff;
+    color: #1764a5;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.order-history {
+    margin: 35px 0;
+    padding: 25px;
+    border: 1px solid #e5edf7;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(20, 55, 100, 0.07);
+}
+
+.order-history h2 {
+    margin-bottom: 18px;
+    color: #12345b;
+}
+
+.order-history-card {
+    padding: 18px 0;
+    border-top: 1px solid #e5edf7;
+}
+
+.order-history-card h3,
+.order-history-card strong {
+    color: #174c83;
+}
+
+.order-history-card ul {
+    padding-left: 22px;
 }
 
 .store-message-content h2 {

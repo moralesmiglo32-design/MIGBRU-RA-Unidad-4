@@ -41,6 +41,15 @@ const enviarSolicitud = async (url, datos) => {
 // Limpiar campos al entrar a las páginas
 if (loginForm) {
     loginForm.reset();
+    if (correoLogin && loginVerificationPanel) {
+        loginForm.hidden = true;
+        loginVerificationPanel.hidden = false;
+        mostrarMensaje(
+            loginMessage,
+            `Ingresa el código enviado a ${correoLogin}.`,
+            'success'
+        );
+    }
 
     window.addEventListener('pageshow', () => {
         loginForm.reset();
@@ -55,6 +64,15 @@ if (loginForm) {
 
 if (registerForm) {
     registerForm.reset();
+    if (correoRegistro && verificationPanel) {
+        registerForm.hidden = true;
+        verificationPanel.hidden = false;
+        mostrarMensaje(
+            registerMessage,
+            `Ingresa el código enviado a ${correoRegistro}.`,
+            'success'
+        );
+    }
 }
 
 // Registro de usuario
@@ -126,9 +144,7 @@ if (verificationForm) {
                 resendButton.hidden = true;
             }
 
-            setTimeout(() => {
-                window.location.href = '/login';
-            }, 2000);
+            window.location.href = '/products';
         } catch (error) {
             mostrarMensaje(registerMessage, error.message);
         } finally {
